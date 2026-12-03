@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#090a0c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aethelgard">
+  <title>Aethelgard: Iron & Ember</title>
+  <!-- Dynamic PWA Manifest & Icon Links -->
+  <link id="pwa-manifest" rel="manifest" href="">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+  <!-- Google Fonts: Cinzel for engraved dark-fantasy headers, JetBrains Mono for crisp tabular numbers, Inter for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome for crisp iconography -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#090a0c',
+              900: '#101216',
+              850: '#16191f',
+              800: '#1d2129',
+              700: '#2a303b',
+            },
+            brass: {
+              300: '#ebd29b',
+              400: '#d4af63',
+              500: '#b58d3d',
+              600: '#8a6824',
+            },
+            crimson: {
+              500: '#c93b3b',
+              600: '#9e2626',
+              900: '#3d1010',
+            },
+            emerald: {
+              500: '#389e6b',
+              600: '#26734d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Tactile Engraved & Mechanical Styles */
+    body {
+      background-color: #090a0c;
+      color: #d8dee9;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(181, 141, 61, 0.06) 0%, transparent 60%),
+        linear-gradient(to bottom, #090a0c, #0d0f12);
+      user-select: none;
+    }
+
+    /* Engraved Panel Styling */
+    .panel-engraved {
+      background: linear-gradient(180deg, #15181e 0%, #101216 100%);
+      border: 1px solid #282d37;
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 6px 16px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .panel-engraved::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* Tactile Mechanical Button */
+    .btn-tactile {
+      background: linear-gradient(180deg, #232832 0%, #181b22 100%);
+      border: 1px solid #353c4a;
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+      transition: all 0.1s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .btn-tactile:hover:not(:disabled) {
+      border-color: #b58d3d;
+      background: linear-gradient(180deg, #292f3b 0%, #1d2129 100%);
+      color: #ebd29b;
+    }
+
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .btn-tactile:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+    }
+
+    /* Brass Primary Action Button */
+    .btn-brass {
+      background: linear-gradient(180deg, #b58d3d 0%, #8a6824 100%);
+      border: 1px solid #d4af63;
+      color: #090a0c;
+      font-weight: 700;
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 2px 6px rgba(0, 0, 0, 0.6);
+      transition: all 0.1s ease;
+    }
+
+    .btn-brass:hover:not(:disabled) {
+      background: linear-gradient(180deg, #c79d48 0%, #9c762b 100%);
+    }
+
+    .btn-brass:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a303b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b58d3d;
+    }
+
+    /* Tabular numbers for zero jitter */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating Combat Text Animation */
+    @keyframes floatDamage {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.95);
+      }
+      20% {
+        transform: translateY(-8px) scale(1.08);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-34px) scale(0.95);
+      }
+    }
+
+    .animate-damage {
+      animation: floatDamage 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px) rotate(-1deg); }
+      75% { transform: translateX(5px) rotate(1deg); }
+    }
+
+    .animate-shake {
+      animation: hitShake 0.18s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(181, 141, 61, 0.2); }
+      50% { box-shadow: 0 0 16px rgba(181, 141, 61, 0.5); }
+    }
+
+    .boss-aura {
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    /* Mobile Bottom Tab Bar Active Indicator */
+    .mobile-nav-active {
+      color: #ebd29b;
+      background: linear-gradient(180deg, rgba(181, 141, 61, 0.16) 0%, rgba(16, 18, 22, 0.95) 100%);
+      border-top: 2px solid #d4af63;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-brass-500 selection:text-obsidian-950 pb-16 lg:pb-0">
+
+  <!-- TOP RESOURCE & NAVIGATION BAR -->
+  <header class="border-b border-obsidian-700 bg-obsidian-900/95 sticky top-0 z-30 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded bg-obsidian-800 border border-brass-500/60 flex items-center justify-center text-brass-400 shadow-inner">
+          <i class="fa-solid fa-khanda text-base sm:text-lg"></i>
+        </div>
+        <div class="hidden xs:block sm:block">
+          <h1 class="font-display font-bold text-sm sm:text-lg tracking-wider text-brass-300 leading-none">AETHELGARD</h1>
+          <span class="text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-widest">Iron & Ember</span>
+        </div>
+      </div>
+
+      <!-- Resource Counters -->
+      <div class="flex items-center gap-2.5 sm:gap-5 bg-obsidian-950 px-2.5 sm:px-3.5 py-1.5 rounded border border-obsidian-700/80 shadow-inner overflow-x-auto">
+        <div class="flex items-center gap-1.5 shrink-0" title="Gold Coins - Earned from slaying foes">
+          <i class="fa-solid fa-coins text-brass-400 text-xs sm:text-sm"></i>
+          <span id="res-gold" class="font-mono font-semibold text-xs sm:text-base text-brass-300 tabular-nums">0</span>
+        </div>
+        <div class="w-px h-3.5 bg-obsidian-700 shrink-0"></div>
+        <div class="flex items-center gap-1.5 shrink-0" title="Cinder Shards - Earned from Bosses & Salvaging">
+          <i class="fa-solid fa-fire-flame-curved text-orange-500 text-xs sm:text-sm"></i>
+          <span id="res-shards" class="font-mono font-semibold text-xs sm:text-base text-orange-300 tabular-nums">0</span>
+        </div>
+        <div class="w-px h-3.5 bg-obsidian-700 shrink-0"></div>
+        <div class="flex items-center gap-1.5 shrink-0" title="Astral Essence - Earned by Ascending">
+          <i class="fa-solid fa-gem text-cyan-400 text-xs sm:text-sm"></i>
+          <span id="res-essence" class="font-mono font-semibold text-xs sm:text-base text-cyan-300 tabular-nums">0</span>
+        </div>
+      </div>
+
+      <!-- Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-install-pwa" onclick="triggerPwaInstall()" class="hidden btn-brass px-2.5 py-2 sm:py-1.5 rounded text-xs font-mono items-center gap-1.5" title="Install Mobile App">
+          <i class="fa-solid fa-download"></i>
+          <span class="hidden sm:inline">APP</span>
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="btn-tactile px-2.5 py-2 sm:py-1.5 rounded text-xs font-mono text-slate-300 flex items-center gap-1.5" title="Toggle Synthesized Sound Effects">
+          <i id="sound-icon" class="fa-solid fa-volume-xmark text-slate-400"></i>
+          <span class="hidden md:inline">SFX</span>
+        </button>
+        <button onclick="openSaveLoadModal()" class="btn-tactile px-2.5 py-2 sm:py-1.5 rounded text-xs font-mono text-slate-300 flex items-center gap-1.5" title="Save / Load Chronicle & Mobile App">
+          <i class="fa-solid fa-floppy-disk text-brass-400"></i>
+          <span class="hidden sm:inline">SAVE/LOAD</span>
+        </button>
+        <button onclick="openResetModal()" class="btn-tactile px-2.5 py-2 sm:py-1.5 rounded text-xs font-mono text-crimson-500 hover:text-crimson-400" title="Wipe Save Data">
+          <i class="fa-solid fa-skull"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE GRID: Streamlined 2-Column Tactical Layout -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN: THE EXPEDITION ARENA & HERO VITALS (7 Cols on Desktop) -->
+    <section id="mobile-sec-arena" class="flex lg:col-span-7 flex-col gap-3">
+      
+      <!-- Dungeon Stage Header & Arena -->
+      <div class="panel-engraved rounded-md p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden">
+        <!-- Zone Info & Stage Controls -->
+        <div class="flex items-center justify-between border-b border-obsidian-700 pb-2.5 mb-3">
+          <div>
+            <span id="zone-name" class="font-display font-bold text-sm sm:text-base tracking-wider text-brass-300 uppercase block">The Ashen Outerworks</span>
+            <span class="text-xs font-mono text-slate-400">Depth <span id="stage-num" class="text-white font-semibold">1</span> &bull; Wave <span id="wave-num" class="text-white font-semibold">1</span>/5</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-auto-advance" onclick="toggleAutoAdvance()" class="px-2.5 py-1.5 rounded text-[11px] font-mono font-semibold bg-emerald-600/20 text-emerald-400 border border-emerald-500/40" title="Toggle Auto-Advance Depth">
+              AUTO
+            </button>
+            <button onclick="changeStage(-1)" id="btn-prev-stage" class="btn-tactile w-8 h-8 rounded flex items-center justify-center text-xs" title="Previous Depth">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button onclick="changeStage(1)" id="btn-next-stage" class="btn-tactile w-8 h-8 rounded flex items-center justify-center text-xs" title="Next Depth">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- TACTILE BATTLEFIELD VISUALIZATION CANVAS -->
+        <div id="arena-box" class="relative bg-obsidian-950 border border-obsidian-700 rounded-md overflow-hidden flex flex-col justify-between">
+          <!-- Floating Combat Text Container -->
+          <div id="floating-text-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+          <!-- Top HUD Overlay inside Battlefield -->
+          <div class="relative z-10 flex items-center justify-between px-3 pt-2.5 pointer-events-none">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="boss-badge" class="hidden px-1.5 py-0.5 rounded bg-crimson-900/90 border border-crimson-500 text-[9px] font-mono font-bold text-crimson-200 tracking-wider uppercase">
+                  <i class="fa-solid fa-crown text-brass-400"></i> BOSS
+                </span>
+                <h3 id="enemy-name" class="font-display font-bold text-xs sm:text-sm text-slate-100 tracking-wide">Cinder Thrall</h3>
+              </div>
+              <p id="enemy-affix" class="text-[10px] font-mono text-slate-400">Hollowed Footman</p>
+            </div>
+
+            <!-- Boss Timer -->
+            <div id="boss-timer-wrap" class="hidden px-2 py-0.5 rounded bg-obsidian-900/90 border border-orange-500/40 text-xs font-mono text-orange-400 font-semibold">
+              <i class="fa-regular fa-clock mr-1"></i><span id="boss-timer">30.0s</span>
+            </div>
+          </div>
+
+          <!-- Interactive Canvas Viewport -->
+          <div id="battle-canvas-container" class="w-full h-48 sm:h-56 relative cursor-pointer" onclick="manualStrike()" title="Tap battlefield to execute Heavy Cleave">
+            <canvas id="battle-canvas" class="block w-full h-full"></canvas>
+          </div>
+
+          <!-- Unified Combatants Telemetry Bar -->
+          <div class="relative z-10 bg-obsidian-900/95 border-t border-obsidian-800 px-3 py-2.5 grid grid-cols-2 gap-4">
+            <!-- Hero Status -->
+            <div>
+              <div class="flex justify-between text-[11px] font-mono mb-1">
+                <span class="text-brass-300 font-semibold truncate pr-1"><span id="hero-class-name">KNIGHT</span> Lv.<span id="hero-level">1</span></span>
+                <span class="tabular-nums text-slate-200 shrink-0"><span id="hero-hp">100</span>/<span id="hero-max-hp">100</span></span>
+              </div>
+              <div class="w-full h-2.5 bg-obsidian-950 rounded-sm border border-obsidian-700 overflow-hidden p-0.5 mb-1.5">
+                <div id="hero-hp-bar" class="h-full bg-gradient-to-r from-crimson-600 to-crimson-500 transition-all duration-150" style="width: 100%"></div>
+              </div>
+              <div class="w-full h-1 bg-obsidian-950 rounded-full overflow-hidden">
+                <div id="hero-swing-bar" class="h-full bg-brass-400" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Enemy Status -->
+            <div>
+              <div class="flex justify-between text-[11px] font-mono mb-1">
+                <span class="text-slate-400">FOE</span>
+                <span class="tabular-nums text-slate-200"><span id="enemy-hp">35</span>/<span id="enemy-max-hp">35</span></span>
+              </div>
+              <div class="w-full h-2.5 bg-obsidian-950 rounded-sm border border-obsidian-700 overflow-hidden p-0.5 mb-1.5">
+                <div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-orange-600 to-amber-500 transition-all duration-100" style="width: 100%"></div>
+              </div>
+              <div class="w-full h-1 bg-obsidian-950 rounded-full overflow-hidden">
+                <div id="enemy-swing-bar" class="h-full bg-crimson-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Hero Stat Strip -->
+        <div class="grid grid-cols-4 gap-2 mt-3 bg-obsidian-950/90 border border-obsidian-700/80 rounded px-3 py-2 text-center font-mono">
+          <div>
+            <span class="text-[10px] text-slate-500 block">DMG</span>
+            <span id="stat-atk" class="text-xs font-semibold text-slate-100 tabular-nums">10</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block">ARMOR</span>
+            <span id="stat-def" class="text-xs font-semibold text-slate-100 tabular-nums">2</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block">CRIT</span>
+            <span id="stat-crit" class="text-xs font-semibold text-brass-400 tabular-nums">5.0%</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block">RETINUE DPS</span>
+            <span id="retinue-total-dps" class="text-xs font-semibold text-cyan-300 tabular-nums">0/s</span>
+          </div>
+        </div>
+
+        <!-- Manual Strike Action -->
+        <button onclick="manualStrike()" class="btn-brass w-full mt-3 py-3 px-4 rounded font-display tracking-wider text-sm uppercase flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+          <i class="fa-solid fa-bolt"></i> Heavy Cleave
+        </button>
+      </div>
+
+      <!-- Compact Single-Line Event Ticker -->
+      <div class="panel-engraved rounded-md px-3.5 py-2 flex items-center justify-between gap-3">
+        <span class="text-[10px] font-mono text-brass-400 uppercase shrink-0"><i class="fa-solid fa-scroll mr-1"></i>Log</span>
+        <div id="combat-log" class="flex-1 truncate font-mono text-xs text-slate-300">
+          > You step across the threshold of Aethelgard...
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: UNIFIED COMMAND DECK (5 Cols on Desktop) -->
+    <section id="mobile-sec-command" class="hidden lg:flex lg:col-span-5 flex-col">
+      <div class="panel-engraved rounded-md p-3.5 sm:p-4 flex-1 flex flex-col">
+        
+        <!-- 5 Clean Tabs: Chars | Drill | Forge | Retinue | Ascend -->
+        <div class="grid grid-cols-5 gap-1 bg-obsidian-950 p-1 rounded border border-obsidian-700 mb-3">
+          <button onclick="switchTab('characters')" id="tab-btn-characters" class="py-2 px-1 rounded text-[11px] font-display font-bold tracking-wider uppercase text-slate-400 hover:text-slate-200">
+            Chars
+          </button>
+          <button onclick="switchTab('training')" id="tab-btn-training" class="py-2 px-1 rounded text-[11px] font-display font-bold tracking-wider uppercase bg-obsidian-800 text-brass-300 border border-brass-500/40">
+            Drill
+          </button>
+          <button onclick="switchTab('forge')" id="tab-btn-forge" class="py-2 px-1 rounded text-[11px] font-display font-bold tracking-wider uppercase text-slate-400 hover:text-slate-200">
+            Forge
+          </button>
+          <button onclick="switchTab('retinue')" id="tab-btn-retinue" class="py-2 px-1 rounded text-[11px] font-display font-bold tracking-wider uppercase text-slate-400 hover:text-slate-200">
+            Retinue
+          </button>
+          <button onclick="switchTab('ascend')" id="tab-btn-ascend" class="py-2 px-1 rounded text-[11px] font-display font-bold tracking-wider uppercase text-slate-400 hover:text-slate-200">
+            Ascend
+          </button>
+        </div>
+
+        <!-- TAB 0: CHARACTERS ROSTER (GOLD UNLOCKS & CLASS TRAITS) -->
+        <div id="tab-characters" class="hidden space-y-2 flex-1 overflow-y-auto pr-0.5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-mono text-slate-400">Vanguard Roster</span>
+            <span id="active-char-badge" class="text-[11px] font-mono text-brass-300">Active: Ironclad Knight</span>
+          </div>
+          <div id="characters-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 1: MARTIAL TRAINING (GOLD UPGRADES) -->
+        <div id="tab-training" class="space-y-2.5 flex-1 overflow-y-auto pr-0.5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-mono text-slate-400">Combat Mastery</span>
+            <button onclick="toggleBuyMultiplier()" id="btn-buy-mult" class="btn-tactile px-2.5 py-1 rounded text-xs font-mono text-brass-300">
+              Buy: 1x
+            </button>
+          </div>
+          <div id="training-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 2: ARMAMENTS & FORGE (SHARD UPGRADES) -->
+        <div id="tab-forge" class="hidden space-y-2.5 flex-1 flex flex-col justify-between">
+          <div class="space-y-2">
+            <!-- Weapon Slot -->
+            <div class="bg-obsidian-950 border border-obsidian-700 rounded p-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded bg-obsidian-850 border border-obsidian-700 flex items-center justify-center shrink-0 text-brass-400">
+                  <i class="fa-solid fa-sword text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="eq-weapon-name" class="font-semibold text-xs text-slate-200 truncate">Rusted Shortsword</span>
+                    <span id="eq-weapon-lvl" class="text-[10px] font-mono px-1.5 bg-obsidian-800 rounded text-brass-400">+0</span>
+                  </div>
+                  <p id="eq-weapon-stat" class="text-[11px] font-mono text-slate-400">+4 Strike DMG</p>
+                </div>
+              </div>
+              <button onclick="temperGear('weapon')" id="btn-temper-weapon" class="btn-tactile px-3 py-1.5 rounded text-[11px] font-mono shrink-0 text-right">
+                <div class="text-brass-300 font-semibold">Temper</div>
+                <div class="text-[10px] text-orange-300"><i class="fa-solid fa-fire-flame-curved"></i> <span id="cost-temper-weapon">5</span></div>
+              </button>
+            </div>
+
+            <!-- Armor Slot -->
+            <div class="bg-obsidian-950 border border-obsidian-700 rounded p-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded bg-obsidian-850 border border-obsidian-700 flex items-center justify-center shrink-0 text-slate-300">
+                  <i class="fa-solid fa-shield-halved text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="eq-armor-name" class="font-semibold text-xs text-slate-200 truncate">Tattered Gambeson</span>
+                    <span id="eq-armor-lvl" class="text-[10px] font-mono px-1.5 bg-obsidian-800 rounded text-brass-400">+0</span>
+                  </div>
+                  <p id="eq-armor-stat" class="text-[11px] font-mono text-slate-400">+2 Armor, +25 HP</p>
+                </div>
+              </div>
+              <button onclick="temperGear('armor')" id="btn-temper-armor" class="btn-tactile px-3 py-1.5 rounded text-[11px] font-mono shrink-0 text-right">
+                <div class="text-brass-300 font-semibold">Temper</div>
+                <div class="text-[10px] text-orange-300"><i class="fa-solid fa-fire-flame-curved"></i> <span id="cost-temper-armor">5</span></div>
+              </button>
+            </div>
+
+            <!-- Relic Slot -->
+            <div class="bg-obsidian-950 border border-obsidian-700 rounded p-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded bg-obsidian-850 border border-obsidian-700 flex items-center justify-center shrink-0 text-cyan-400">
+                  <i class="fa-solid fa-ring text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="eq-relic-name" class="font-semibold text-xs text-slate-200 truncate">Cracked Signet</span>
+                    <span id="eq-relic-lvl" class="text-[10px] font-mono px-1.5 bg-obsidian-800 rounded text-brass-400">+0</span>
+                  </div>
+                  <p id="eq-relic-stat" class="text-[11px] font-mono text-slate-400">+2.0% Crit, +10% Gold</p>
+                </div>
+              </div>
+              <button onclick="temperGear('relic')" id="btn-temper-relic" class="btn-tactile px-3 py-1.5 rounded text-[11px] font-mono shrink-0 text-right">
+                <div class="text-brass-300 font-semibold">Temper</div>
+                <div class="text-[10px] text-orange-300"><i class="fa-solid fa-fire-flame-curved"></i> <span id="cost-temper-relic">5</span></div>
+              </button>
+            </div>
+          </div>
+
+          <button onclick="forgeNewRelic()" id="btn-forge" class="btn-tactile w-full py-2.5 px-3 rounded flex items-center justify-between text-xs font-mono mt-3">
+            <span class="flex items-center gap-2 font-semibold text-slate-200">
+              <i class="fa-solid fa-hammer text-orange-400"></i> Smelt Next Tier
+            </span>
+            <span class="text-orange-300"><i class="fa-solid fa-fire-flame-curved"></i> <span id="cost-forge">15</span> Shards</span>
+          </button>
+        </div>
+
+        <!-- TAB 3: SWORN RETINUE (PASSIVE DPS) -->
+        <div id="tab-retinue" class="hidden space-y-2 flex-1 overflow-y-auto pr-0.5">
+          <div id="retinue-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 4: ASTRAL ASCENSION (PRESTIGE) -->
+        <div id="tab-ascend" class="hidden flex-1 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="bg-obsidian-950 border border-cyan-900/60 rounded p-3">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-display font-bold text-xs text-cyan-300 uppercase tracking-wider">Rite of Rekindling</h3>
+                <span class="font-mono font-bold text-sm text-cyan-300 tabular-nums">+<span id="pending-essence">0</span> <i class="fa-solid fa-gem text-xs"></i></span>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                Reset Depth & Gold at Depth 10+ for <span class="text-cyan-300">Astral Essence</span> (+10% DMG & Gold each).
+              </p>
+            </div>
+            <div id="astral-perks-list" class="space-y-2"></div>
+          </div>
+
+          <button onclick="triggerAscension()" id="btn-ascend" disabled class="btn-tactile w-full py-2.5 px-4 rounded font-display font-bold text-xs tracking-wider uppercase text-cyan-300 border-cyan-700/60">
+            Rekindle Flame
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (6 Direct Views: Arena, Chars, Drill, Forge, Retinue, Ascend) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-obsidian-950/95 border-t border-obsidian-700 backdrop-blur-md grid grid-cols-6 h-16">
+    <button onclick="switchMobileView('arena')" id="mnav-arena" class="mobile-nav-active flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase">
+      <i class="fa-solid fa-khanda text-sm"></i>
+      <span class="text-[9px]">Arena</span>
+    </button>
+    <button onclick="switchMobileView('characters')" id="mnav-characters" class="text-slate-400 flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase">
+      <i class="fa-solid fa-user-ninja text-sm"></i>
+      <span class="text-[9px]">Chars</span>
+    </button>
+    <button onclick="switchMobileView('training')" id="mnav-training" class="text-slate-400 flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase">
+      <i class="fa-solid fa-dumbbell text-sm"></i>
+      <span class="text-[9px]">Drill</span>
+    </button>
+    <button onclick="switchMobileView('forge')" id="mnav-forge" class="text-slate-400 flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase">
+      <i class="fa-solid fa-hammer text-sm"></i>
+      <span class="text-[9px]">Forge</span>
+    </button>
+    <button onclick="switchMobileView('retinue')" id="mnav-retinue" class="text-slate-400 flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase">
+      <i class="fa-solid fa-users text-sm"></i>
+      <span class="text-[9px]">Retinue</span>
+    </button>
+    <button onclick="switchMobileView('ascend')" id="mnav-ascend" class="text-slate-400 flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase">
+      <i class="fa-solid fa-gem text-sm"></i>
+      <span class="text-[9px]">Ascend</span>
+    </button>
+  </nav>
+
+  <!-- CUSTOM MODAL FOR RESET / OFFLINE PROGRESS -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="panel-engraved max-w-md w-full rounded-md p-5 border border-brass-500/50 shadow-2xl">
+      <h3 id="modal-title" class="font-display font-bold text-base text-brass-300 uppercase tracking-wider mb-2">Modal Title</h3>
+      <div id="modal-body" class="text-xs text-slate-300 space-y-2 mb-4 leading-relaxed font-sans"></div>
+      <div id="modal-actions" class="flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. SYNTHESIZED AUDIO ENGINE (Web Audio API - Zero External Dependencies)
+       ========================================================================== */
+    const AudioEngine = {
+      ctx: null,
+      enabled: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playHit(isCrit = false) {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = isCrit ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(isCrit ? 220 : 140, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.09);
+
+        gain.gain.setValueAtTime(isCrit ? 0.14 : 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      },
+
+      playCoin() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987.77, now);
+        osc.frequency.setValueAtTime(1318.51, now + 0.04);
+
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      },
+
+      playUpgrade() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(330, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+    };
+
+    function toggleSound() {
+      AudioEngine.enabled = !AudioEngine.enabled;
+      if (AudioEngine.enabled) AudioEngine.init();
+      const icon = document.getElementById('sound-icon');
+      icon.className = AudioEngine.enabled 
+        ? 'fa-solid fa-volume-high text-brass-400' 
+        : 'fa-solid fa-volume-xmark text-slate-400';
+      addLog(AudioEngine.enabled ? 'Acoustic feedback enabled.' : 'Acoustic feedback muted.');
+    }
+
+    /* ==========================================================================
+       2. GAME DATA & CONFIGURATION TABLES
+       ========================================================================== */
+    const ZONES = [
+      { minStage: 1,   name: 'The Ashen Outerworks',    prefix: 'Cinder',     skyTop: '#16110e', skyBot: '#0a0b0e', accent: '#d4af63' },
+      { minStage: 6,   name: 'Sunken Catacombs',        prefix: 'Crypt',      skyTop: '#0d1514', skyBot: '#090b0c', accent: '#389e6b' },
+      { minStage: 11,  name: 'Ironbound Foundry',       prefix: 'Slag',       skyTop: '#1f100b', skyBot: '#0b0909', accent: '#ea580c' },
+      { minStage: 16,  name: 'Weeping Mire',            prefix: 'Blight',     skyTop: '#13160d', skyBot: '#090a08', accent: '#84cc16' },
+      { minStage: 21,  name: 'Obsidian Sanctum',        prefix: 'Dread',      skyTop: '#170d1c', skyBot: '#09080c', accent: '#c084fc' },
+      { minStage: 31,  name: 'Shattered Spire',         prefix: 'Astral',     skyTop: '#0c1622', skyBot: '#080a0f', accent: '#38bdf8' },
+      { minStage: 41,  name: 'Crimson Ossuary',         prefix: 'Bloodsworn', skyTop: '#240b0e', skyBot: '#0b0809', accent: '#f43f5e' },
+      { minStage: 51,  name: 'Glacial Chasm',           prefix: 'Rime',       skyTop: '#0b1b24', skyBot: '#070b0f', accent: '#67e8f9' },
+      { minStage: 61,  name: 'Abyssal Crucible',        prefix: 'Voidforged', skyTop: '#180c24', skyBot: '#07060a', accent: '#a855f7' },
+      { minStage: 75,  name: 'Throne of the First Sun', prefix: 'Solar',      skyTop: '#261b09', skyBot: '#0c0906', accent: '#facc15' },
+      { minStage: 90,  name: 'The Sundered Firmament',  prefix: 'Celestial',  skyTop: '#101c2e', skyBot: '#060912', accent: '#93c5fd' },
+      { minStage: 105, name: 'Maw of Eternity',         prefix: 'Primordial', skyTop: '#240919', skyBot: '#080407', accent: '#f472b6' }
+    ];
+
+    const ENEMY_TYPES = [
+      { name: 'Thrall',        affix: 'Hollowed Footman',    icon: 'fa-skull',          hpMult: 1.0,  atkMult: 1.0,  shape: 'humanoid' },
+      { name: 'Hound',         affix: 'Starved Ravager',     icon: 'fa-paw',            hpMult: 0.85, atkMult: 1.2,  shape: 'beast' },
+      { name: 'Sentinel',      affix: 'Rusted Construct',    icon: 'fa-shield-halved',  hpMult: 1.35, atkMult: 0.85, shape: 'golem' },
+      { name: 'Cultist',       affix: 'Ember Zealot',        icon: 'fa-fire',           hpMult: 0.9,  atkMult: 1.25, shape: 'caster' },
+      { name: 'Wraith',        affix: 'Tethered Specter',    icon: 'fa-ghost',          hpMult: 0.8,  atkMult: 1.35, shape: 'wraith' },
+      { name: 'Juggernaut',    affix: 'Platebreaker Brute',  icon: 'fa-hammer',         hpMult: 1.55, atkMult: 0.9,  shape: 'golem' },
+      { name: 'Stalker',       affix: 'Veil Ambusher',       icon: 'fa-spider',         hpMult: 0.82, atkMult: 1.3,  shape: 'beast' },
+      { name: 'Inquisitor',    affix: 'Oath-Scourge',        icon: 'fa-cross',          hpMult: 1.15, atkMult: 1.15, shape: 'humanoid' },
+      { name: 'Harbinger',     affix: 'Rift Channeler',      icon: 'fa-eye',            hpMult: 1.05, atkMult: 1.4,  shape: 'caster' },
+      { name: 'Wyvern',        affix: 'Cinderwing Drake',    icon: 'fa-dragon',         hpMult: 1.4,  atkMult: 1.25, shape: 'wyrm' },
+      { name: 'Revenant',      affix: 'Graveborn Knight',    icon: 'fa-skull',          hpMult: 1.25, atkMult: 1.1,  shape: 'humanoid' },
+      { name: 'Banshee',       affix: 'Wailing Shade',       icon: 'fa-ghost',          hpMult: 0.78, atkMult: 1.45, shape: 'wraith' },
+      { name: 'Basilisk',      affix: 'Stone-Gaze Viper',    icon: 'fa-dragon',         hpMult: 1.3,  atkMult: 1.2,  shape: 'beast' },
+      { name: 'Monolith',      affix: 'Runed Obelisk',       icon: 'fa-monument',       hpMult: 1.75, atkMult: 0.8,  shape: 'golem' },
+      { name: 'Seraph-Spawn',  affix: 'Blinding Cherub',     icon: 'fa-sun',            hpMult: 1.1,  atkMult: 1.35, shape: 'wyrm' },
+      { name: 'Abyssal Maw',   affix: 'Rift Devourer',       icon: 'fa-eye',            hpMult: 1.5,  atkMult: 1.3,  shape: 'beast' }
+    ];
+
+    const BOSS_TYPES = [
+      { name: 'Vaelgor, Ash-Warden',       affix: 'Keeper of the Gate',      icon: 'fa-crown',   shape: 'boss_knight' },
+      { name: 'Malakor the Smelter',       affix: 'Forgemaster of Ruin',     icon: 'fa-hammer',  shape: 'boss_colossus' },
+      { name: 'Lady Sorrow',               affix: 'Matriarch of Bones',      icon: 'fa-ghost',   shape: 'boss_wraith' },
+      { name: 'Ignis, First Cinder',       affix: 'Eternal Flame',           icon: 'fa-dragon',  shape: 'boss_wyrm' },
+      { name: 'Mordecai, Blood Prelate',   affix: 'High Hierophant',         icon: 'fa-skull',   shape: 'boss_wraith' },
+      { name: 'Skadi, Rime-Eater',         affix: 'Sovereign of Permafrost', icon: 'fa-icicles', shape: 'boss_wyrm' },
+      { name: 'Gorgonath, Iron Behemoth',  affix: 'Unstoppable Siege',       icon: 'fa-shield',  shape: 'boss_colossus' },
+      { name: 'Xylaroth, Void Weaver',     affix: 'Architect of Silence',    icon: 'fa-eye',     shape: 'boss_wraith' },
+      { name: 'Aurelius, Fallen Seraph',   affix: 'Scion of the First Sun',  icon: 'fa-sun',     shape: 'boss_knight' },
+      { name: 'Ouroboros, World-Eater',    affix: 'Apex of Aethelgard',      icon: 'fa-dragon',  shape: 'boss_wyrm' },
+      { name: 'Kaelen, Oathbreaker King',  affix: 'Usurper of the Spire',    icon: 'fa-crown',   shape: 'boss_knight' },
+      { name: 'Thalassa, Abyssal Matron',  affix: 'Empress of the Deep',     icon: 'fa-ghost',   shape: 'boss_wraith' },
+      { name: 'Vulkhan, Magma Titan',      affix: 'Core of the Crucible',    icon: 'fa-hammer',  shape: 'boss_colossus' },
+      { name: 'Nyx, Starless Sovereign',   affix: 'Eclipse Incarnate',       icon: 'fa-eye',     shape: 'boss_wraith' },
+      { name: 'Solarius, Dawn-Bringer',    affix: 'Herald of Judgment',      icon: 'fa-sun',     shape: 'boss_knight' },
+      { name: 'Azathor, End of Days',      affix: 'The Final Silence',       icon: 'fa-dragon',  shape: 'boss_wyrm' }
+    ];
+
+    const GEAR_TIERS = [
+      { weapon: 'Rusted Shortsword',     armor: 'Tattered Gambeson',    relic: 'Cracked Signet' },
+      { weapon: 'Iron Broadsword',       armor: 'Riveted Chainmail',    relic: 'Brass Astrolabe' },
+      { weapon: 'Tempered Claymore',     armor: 'Plate Cuirass',        relic: 'Ember Talisman' },
+      { weapon: 'Cinder-Forged Blade',   armor: 'Obsidian Half-Plate',  relic: 'Heart of the Forge' },
+      { weapon: 'Sovereign Greatsword',  armor: 'Aegis of Aethelgard',  relic: 'Crown of Starlight' },
+      { weapon: 'Blood-Quenched Zweihander', armor: 'Crimson Dreadplate', relic: 'Chalice of Vaelgor' },
+      { weapon: 'Rime-Etched Runeblade', armor: 'Glacial Bulwark',      relic: 'Tear of the North' },
+      { weapon: 'Astral World-Cleaver',  armor: 'Starforged Regalia',   relic: 'Ouroboros Band' }
+    ];
+
+    const TRAINING_UPGRADES = [
+      { id: 'atk',   name: 'Weapon Mastery',   desc: '+4 Base Strike DMG',       baseCost: 10,  costMult: 1.18, icon: 'fa-khanda' },
+      { id: 'hp',    name: 'Iron Constitution',desc: '+30 Max Vitality',         baseCost: 12,  costMult: 1.18, icon: 'fa-heart' },
+      { id: 'def',   name: 'Shield Wall',      desc: '+2 Armor Mitigation',      baseCost: 18,  costMult: 1.22, icon: 'fa-shield' },
+      { id: 'regen', name: 'Second Wind',      desc: '+1.5 Vitality Regen/s',    baseCost: 25,  costMult: 1.24, icon: 'fa-leaf' },
+      { id: 'crit',  name: 'Lethal Precision', desc: '+1.5% Crit Chance',        baseCost: 60,  costMult: 1.35, icon: 'fa-crosshairs' },
+      { id: 'spd',   name: 'Swift Cadence',    desc: '+4% Attack Speed',         baseCost: 85,  costMult: 1.38, icon: 'fa-wind' }
+    ];
+
+    const RETINUE_UNITS = [
+      { id: 'squire',   name: 'Ashen Squire',      role: 'Light Infantry',   baseCost: 45,    baseDps: 8,    icon: 'fa-user-shield' },
+      { id: 'archer',   name: 'Cinder Marksman',   role: 'Ranged Volley',    baseCost: 240,   baseDps: 45,   icon: 'fa-bow-arrow' },
+      { id: 'arcanist', name: 'Ember Pyromancer',  role: 'Scorch Caster',    baseCost: 1200,  baseDps: 240,  icon: 'fa-wand-sparkles' },
+      { id: 'paladin',  name: 'Oathsworn Knight',  role: 'Heavy Vanguard',   baseCost: 6000,  baseDps: 1250, icon: 'fa-chess-knight' },
+      { id: 'golem',    name: 'Obsidian Colossus', role: 'Siege Construct',  baseCost: 34000, baseDps: 6800, icon: 'fa-monument' }
+    ];
+
+    const ASTRAL_PERKS = [
+      { id: 'greed',   name: 'Avarice of Kings',   desc: '+25% Gold from all sources', baseCost: 2, maxLvl: 20 },
+      { id: 'might',   name: 'Starforged Edge',    desc: '+25% Total Strike & Retinue DMG', baseCost: 2, maxLvl: 20 },
+      { id: 'shards',  name: 'Cinder Resonance',   desc: '+1 Shard from Bosses & Smelting', baseCost: 5, maxLvl: 10 }
+    ];
+
+    const CHARACTERS = [
+      {
+        id: 'knight',
+        name: 'Ironclad Knight',
+        shortName: 'KNIGHT',
+        weaponLabel: 'Greatsword & Tower Shield',
+        traitLabel: '+45% Max HP, +55% Armor, +30% Regen',
+        unlockCost: 0,
+        icon: 'fa-shield-halved',
+        color: '#94a3b8',
+        mods: { hpMult: 1.45, defMult: 1.55, regenMult: 1.30, atkMult: 1.0, spdMult: 1.0, critBonus: 0, critDmgBonus: 0, trueDmgPct: 0 }
+      },
+      {
+        id: 'archer',
+        name: 'Cinder Archer',
+        shortName: 'ARCHER',
+        weaponLabel: 'Recurve Warbow',
+        traitLabel: '+55% Attack Speed, +8% Crit Chance',
+        unlockCost: 250,
+        icon: 'fa-bow-arrow',
+        color: '#389e6b',
+        mods: { hpMult: 0.90, defMult: 0.85, regenMult: 1.0, atkMult: 0.95, spdMult: 1.55, critBonus: 8.0, critDmgBonus: 0, trueDmgPct: 0 }
+      },
+      {
+        id: 'assassin',
+        name: 'Veil Assassin',
+        shortName: 'ASSASSIN',
+        weaponLabel: 'Twin Shadow Daggers',
+        traitLabel: '+22% Crit Chance, +0.75x Crit DMG, +20% SPD',
+        unlockCost: 1400,
+        icon: 'fa-user-ninja',
+        color: '#c084fc',
+        mods: { hpMult: 0.85, defMult: 0.80, regenMult: 1.0, atkMult: 1.15, spdMult: 1.20, critBonus: 22.0, critDmgBonus: 0.75, trueDmgPct: 0 }
+      },
+      {
+        id: 'lancer',
+        name: 'Sunpiercer Lancer',
+        shortName: 'LANCER',
+        weaponLabel: 'Gilded War Spear',
+        traitLabel: '+35% Strike DMG, +12% Crit Chance, +10% SPD',
+        unlockCost: 3200,
+        icon: 'fa-location-arrow',
+        color: '#38bdf8',
+        mods: { hpMult: 1.05, defMult: 1.0, regenMult: 1.05, atkMult: 1.35, spdMult: 1.10, critBonus: 12.0, critDmgBonus: 0.25, trueDmgPct: 0 }
+      },
+      {
+        id: 'vanguard',
+        name: 'Hammer Vanguard',
+        shortName: 'VANGUARD',
+        weaponLabel: 'Colossal Siege Warhammer',
+        traitLabel: '+75% Strike DMG, +25% Max HP',
+        unlockCost: 6500,
+        icon: 'fa-hammer',
+        color: '#d4af63',
+        mods: { hpMult: 1.25, defMult: 1.10, regenMult: 1.10, atkMult: 1.75, spdMult: 0.88, critBonus: 0, critDmgBonus: 0.25, trueDmgPct: 0 }
+      },
+      {
+        id: 'juggernaut',
+        name: 'Axe Juggernaut',
+        shortName: 'JUGGERNAUT',
+        weaponLabel: 'Twin Executioner Axes',
+        traitLabel: '+45% Strike DMG + 35% Bonus True DMG (Ignores Scaling)',
+        unlockCost: 10000,
+        icon: 'fa-skull',
+        color: '#f43f5e',
+        mods: { hpMult: 1.15, defMult: 0.75, regenMult: 1.20, atkMult: 1.45, spdMult: 1.10, critBonus: 5.0, critDmgBonus: 0.20, trueDmgPct: 0.35, lifestealPct: 0 }
+      },
+      {
+        id: 'reaper',
+        name: 'Ashen Reaper',
+        shortName: 'REAPER',
+        weaponLabel: 'Soul-Harvester Scythe',
+        traitLabel: '+65% Strike DMG, +18% Crit, +0.5x Crit DMG, 12% Lifesteal',
+        unlockCost: 12500,
+        icon: 'fa-skull-crossbones',
+        color: '#a855f7',
+        mods: { hpMult: 1.10, defMult: 0.95, regenMult: 1.0, atkMult: 1.65, spdMult: 1.18, critBonus: 18.0, critDmgBonus: 0.50, trueDmgPct: 0, lifestealPct: 0.12 }
+      }
+    ];
+
+    /* ==========================================================================
+       3. GAME STATE & INITIALIZATION
+       ========================================================================== */
+    const DEFAULT_STATE = {
+      gold: 0,
+      shards: 0,
+      essence: 0,
+      level: 1,
+      xp: 0,
+      stage: 1,
+      maxStageReached: 1,
+      wave: 1,
+      autoAdvance: true,
+      buyMultiplier: 1,
+      lastSaveTime: Date.now(),
+      activeCharacter: 'knight',
+      unlockedCharacters: ['knight'],
+
+      training: { atk: 0, hp: 0, def: 0, regen: 0, crit: 0, spd: 0 },
+      retinue: { squire: 0, archer: 0, arcanist: 0, paladin: 0, golem: 0 },
+      gear: {
+        tier: 0,
+        weaponLvl: 0,
+        armorLvl: 0,
+        relicLvl: 0
+      },
+      astral: { greed: 0, might: 0, shards: 0 }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    let combat = {
+      heroHp: 100,
+      heroSwingProgress: 0,
+      enemyName: '',
+      enemyAffix: '',
+      enemyIcon: 'fa-skull',
+      enemyShape: 'humanoid',
+      enemyHp: 35,
+      enemyMaxHp: 35,
+      enemyAtk: 4,
+      enemySwingProgress: 0,
+      isBoss: false,
+      bossTimer: 30.0
+    };
+
+    /* ==========================================================================
+       4. REAL-TIME TACTICAL BATTLEFIELD VISUALIZATION (HTML5 CANVAS)
+       ========================================================================== */
+    const BattleVisualizer = {
+      canvas: null,
+      ctx: null,
+      width: 300,
+      height: 180,
+      heroLunge: 0,
+      enemyLunge: 0,
+      enemyFlash: 0,
+      slashArcs: [],
+      projectiles: [],
+      particles: [],
+      embers: [],
+      time: 0,
+
+      init() {
+        this.canvas = document.getElementById('battle-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+
+        // Seed ambient drifting embers
+        for (let i = 0; i < 22; i++) {
+          this.embers.push({
+            x: Math.random() * this.width,
+            y: Math.random() * this.height,
+            r: 0.8 + Math.random() * 1.8,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -10 - Math.random() * 18,
+            alpha: 0.2 + Math.random() * 0.6
+          });
+        }
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        const container = document.getElementById('battle-canvas-container');
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = rect.width;
+        this.height = rect.height;
+        this.canvas.width = Math.floor(this.width * dpr);
+        this.canvas.height = Math.floor(this.height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+
+      triggerHeroAttack(isCrit = false, isHeavy = false) {
+        this.heroLunge = 1.0;
+        this.enemyFlash = 1.0;
+        const heroX = this.width * 0.28;
+        const enemyX = this.width * 0.72;
+        const groundY = this.height * 0.78;
+        const charId = state.activeCharacter || 'knight';
+
+        if (charId === 'archer') {
+          this.projectiles.push({
+            x: heroX + 10,
+            y: groundY - 30,
+            tx: enemyX,
+            ty: groundY - 30,
+            progress: 0,
+            type: 'arrow'
+          });
+        } else {
+          this.slashArcs.push({
+            x: enemyX - 18,
+            y: groundY - 34,
+            life: 1.0,
+            isCrit: isCrit || isHeavy,
+            angle: (Math.random() - 0.5) * 0.5,
+            charId
+          });
+        }
+
+        // Spawn hit sparks
+        const count = isCrit || isHeavy ? 14 : 7;
+        const sparkColor = charId === 'reaper'
+          ? '#a855f7'
+          : (charId === 'juggernaut'
+            ? '#fb7185'
+            : (charId === 'assassin' ? '#c084fc' : (charId === 'lancer' ? '#38bdf8' : (isCrit || isHeavy ? '#ebd29b' : '#f97316'))));
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 110;
+          this.particles.push({
+            x: enemyX,
+            y: groundY - 30,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            life: 1.0,
+            color: sparkColor,
+            size: isCrit ? 3 : 2
+          });
+        }
+      },
+
+      triggerRetinueVolley() {
+        const heroX = this.width * 0.26;
+        const enemyX = this.width * 0.72;
+        const groundY = this.height * 0.78;
+
+        // Fire archer arrow or arcanist bolt if owned
+        if (state.retinue.archer > 0) {
+          this.projectiles.push({
+            x: heroX - 24,
+            y: groundY - 28,
+            tx: enemyX,
+            ty: groundY - 30,
+            progress: 0,
+            type: 'arrow'
+          });
+        }
+        if (state.retinue.arcanist > 0 || state.retinue.golem > 0) {
+          this.projectiles.push({
+            x: heroX - 36,
+            y: groundY - 36,
+            tx: enemyX,
+            ty: groundY - 32,
+            progress: 0,
+            type: 'ember'
+          });
+        }
+      },
+
+      triggerEnemyAttack() {
+        this.enemyLunge = 1.0;
+        const heroX = this.width * 0.28;
+        const groundY = this.height * 0.78;
+        for (let i = 0; i < 6; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 30 + Math.random() * 70;
+          this.particles.push({
+            x: heroX,
+            y: groundY - 28,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1.0,
+            color: '#c93b3b',
+            size: 2.5
+          });
+        }
+      },
+
+      updateAndRender(dt) {
+        if (!this.ctx || this.width === 0) return;
+        this.time += dt;
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+        const groundY = h * 0.80;
+
+        // Decay animations
+        this.heroLunge = Math.max(0, this.heroLunge - dt * 5.5);
+        this.enemyLunge = Math.max(0, this.enemyLunge - dt * 4.5);
+        this.enemyFlash = Math.max(0, this.enemyFlash - dt * 6.0);
+
+        const zone = [...ZONES].reverse().find(z => state.stage >= z.minStage) || ZONES[0];
+
+        // 1. Background Sky & Atmospheric Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+        skyGrad.addColorStop(0, zone.skyTop);
+        skyGrad.addColorStop(1, zone.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle Parallax Dungeon Pillars / Ruined Arches
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+        const scrollOffset = (this.time * 12) % 120;
+        for (let x = -scrollOffset; x < w + 120; x += 120) {
+          ctx.fillRect(x, h * 0.14, 18, groundY - h * 0.14);
+          ctx.fillRect(x - 6, h * 0.14, 30, 8);
+        }
+
+        // 2. Ground Plane & Engraved Horizon Line
+        ctx.fillStyle = '#0c0e12';
+        ctx.fillRect(0, groundY, w, h - groundY);
+
+        ctx.strokeStyle = '#2a303b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(w, groundY);
+        ctx.stroke();
+
+        // Ground distance ticks
+        ctx.strokeStyle = 'rgba(212, 175, 99, 0.15)';
+        ctx.lineWidth = 1;
+        const tickScroll = (this.time * 28) % 40;
+        for (let tx = w - tickScroll; tx > 0; tx -= 40) {
+          ctx.beginPath();
+          ctx.moveTo(tx, groundY + 4);
+          ctx.lineTo(tx - 8, groundY + 12);
+          ctx.stroke();
+        }
+
+        // 3. Draw Sworn Retinue Silhouettes Behind Hero
+        const baseHeroX = w * 0.28;
+        this.drawRetinueUnits(ctx, baseHeroX, groundY);
+
+        // 4. Draw The Ironclad (Hero)
+        const lungeOffset = Math.sin(this.heroLunge * Math.PI) * (w * 0.16);
+        const heroX = baseHeroX + lungeOffset;
+        const bobY = Math.sin(this.time * 4.5) * 2;
+        this.drawHero(ctx, heroX, groundY + bobY, zone.accent);
+
+        // 5. Draw Current Foe / Warden Boss
+        const enemyLungeOffset = Math.sin(this.enemyLunge * Math.PI) * (w * 0.12);
+        const enemyX = (w * 0.73) - enemyLungeOffset;
+        const enemyBob = Math.cos(this.time * 3.5) * 2.5;
+        this.drawEnemy(ctx, enemyX, groundY + enemyBob);
+
+        // 6. Draw Projectiles (Arrows & Arcanist Embers)
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+          const p = this.projectiles[i];
+          p.progress += dt * 4.2;
+          if (p.progress >= 1) {
+            this.projectiles.splice(i, 1);
+            continue;
+          }
+          const cx = p.x + (p.tx - p.x) * p.progress;
+          const arcY = Math.sin(p.progress * Math.PI) * -22;
+          const cy = p.y + (p.ty - p.y) * p.progress + arcY;
+
+          if (p.type === 'arrow') {
+            ctx.strokeStyle = '#ebd29b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, cy);
+            ctx.lineTo(cx + 6, cy);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 7. Draw Sword Slash Arcs
+        for (let i = this.slashArcs.length - 1; i >= 0; i--) {
+          const s = this.slashArcs[i];
+          s.life -= dt * 4.5;
+          if (s.life <= 0) {
+            this.slashArcs.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle);
+          if (s.charId === 'lancer') {
+            // Piercing Spear Thrust Streak
+            ctx.strokeStyle = `rgba(56, 189, 248, ${s.life})`;
+            ctx.lineWidth = s.isCrit ? 4 : 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-26, 0);
+            ctx.lineTo(18, 0);
+            ctx.moveTo(8, -7);
+            ctx.lineTo(18, 0);
+            ctx.lineTo(8, 7);
+            ctx.stroke();
+          } else {
+            const arcColor = s.charId === 'reaper'
+              ? `rgba(168, 85, 247, ${s.life})`
+              : (s.charId === 'juggernaut'
+                ? `rgba(244, 63, 94, ${s.life})`
+                : (s.charId === 'assassin'
+                  ? `rgba(192, 132, 252, ${s.life})`
+                  : (s.isCrit ? `rgba(235, 210, 155, ${s.life})` : `rgba(255, 255, 255, ${s.life * 0.85})`)));
+            ctx.strokeStyle = arcColor;
+            ctx.lineWidth = s.charId === 'vanguard' || s.charId === 'reaper' || s.isCrit ? 4.5 : 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, (s.charId === 'vanguard' || s.charId === 'reaper') ? 32 : 26, -Math.PI * 0.45, Math.PI * 0.45);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 8. Draw Sparks & Ambient Embers
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 180 * dt; // gravity
+          pt.life -= dt * 2.4;
+          if (pt.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
+
+        this.embers.forEach(e => {
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          if (e.y < 0) {
+            e.y = groundY;
+            e.x = Math.random() * w;
+          }
+          ctx.fillStyle = `rgba(235, 165, 75, ${e.alpha * 0.5})`;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      },
+
+      drawHero(ctx, x, y, accentColor) {
+        const charId = state.activeCharacter || 'knight';
+        const charObj = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+        const swingAngle = this.heroLunge > 0 ? 0.95 : -0.45 + Math.sin(this.time * 3) * 0.06;
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, charId === 'juggernaut' || charId === 'vanguard' ? 19 : 16, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cloak / Scarf
+        ctx.fillStyle = charId === 'reaper' ? '#2e1065' : (charId === 'assassin' ? '#3b0764' : (charId === 'archer' ? '#14532d' : (charId === 'juggernaut' ? '#881337' : '#7f1d1d')));
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y - 34);
+        ctx.lineTo(x - 18, y - 6);
+        ctx.lineTo(x - 4, y - 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Armored Torso
+        const torsoW = (charId === 'juggernaut' || charId === 'vanguard') ? 20 : (charId === 'assassin' || charId === 'reaper' ? 14 : 16);
+        ctx.fillStyle = charId === 'reaper' ? '#18181b' : (charId === 'juggernaut' ? '#27272a' : (charId === 'assassin' ? '#1e1b4b' : '#334155'));
+        ctx.strokeStyle = charObj.color;
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(x - torsoW / 2, y - 36, torsoW, 22);
+        ctx.strokeRect(x - torsoW / 2, y - 36, torsoW, 22);
+
+        // Head / Hood / Helm
+        ctx.fillStyle = charId === 'reaper' ? '#09090b' : (charId === 'assassin' ? '#1e1b4b' : '#475569');
+        ctx.beginPath();
+        ctx.arc(x, y - 43, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing Visor / Eyes
+        ctx.fillStyle = charId === 'knight' ? accentColor : charObj.color;
+        ctx.fillRect(x + 1, y - 45, 6, 2.5);
+
+        // Class-Specific Weapons & Gear
+        if (charId === 'knight') {
+          // Tower Shield
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#d4af63';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(x + 4, y - 34, 7, 20);
+          ctx.strokeRect(x + 4, y - 34, 7, 20);
+
+          // Greatsword
+          ctx.save();
+          ctx.translate(x + 2, y - 28);
+          ctx.rotate(swingAngle);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(-1.5, -28, 3, 28);
+          ctx.fillStyle = '#d4af63';
+          ctx.fillRect(-5, -4, 10, 2.5);
+          ctx.restore();
+        } else if (charId === 'archer') {
+          // Recurve Bow
+          ctx.strokeStyle = '#d4af63';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x + 6, y - 26, 15, -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.stroke();
+          // Bowstring
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x + 8, y - 41);
+          ctx.lineTo(x + (this.heroLunge > 0 ? 2 : 6), y - 26);
+          ctx.lineTo(x + 8, y - 11);
+          ctx.stroke();
+        } else if (charId === 'assassin') {
+          // Twin Shadow Daggers
+          ctx.save();
+          ctx.translate(x + 6, y - 26);
+          ctx.rotate(swingAngle + 0.3);
+          ctx.fillStyle = '#e9d5ff';
+          ctx.fillRect(0, -16, 2.5, 16);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(x - 2, y - 24);
+          ctx.rotate(swingAngle - 0.1);
+          ctx.fillStyle = '#c084fc';
+          ctx.fillRect(0, -14, 2.5, 14);
+          ctx.restore();
+        } else if (charId === 'lancer') {
+          // Gilded War Spear (Horizontal Thrusting Pose)
+          const thrustShift = Math.sin(this.heroLunge * Math.PI) * 16;
+          ctx.save();
+          ctx.translate(x - 10 + thrustShift, y - 26);
+          ctx.rotate(-0.08);
+          // Long Ashwood Shaft
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(0, -1.5, 42, 3);
+          // Gold Collar
+          ctx.fillStyle = '#d4af63';
+          ctx.fillRect(38, -2.5, 4, 5);
+          // Steel Spearhead
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.moveTo(42, -4);
+          ctx.lineTo(54, 0);
+          ctx.lineTo(42, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else if (charId === 'vanguard') {
+          // Colossal Siege Warhammer
+          ctx.save();
+          ctx.translate(x + 3, y - 28);
+          ctx.rotate(swingAngle);
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(-1.5, -32, 3, 32);
+          ctx.fillStyle = '#d4af63';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1;
+          ctx.fillRect(-9, -36, 18, 10);
+          ctx.strokeRect(-9, -36, 18, 10);
+          ctx.restore();
+        } else if (charId === 'juggernaut') {
+          // Twin Executioner Axes
+          ctx.save();
+          ctx.translate(x + 4, y - 28);
+          ctx.rotate(swingAngle);
+          ctx.fillStyle = '#52525b';
+          ctx.fillRect(-1.5, -30, 3, 30);
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.moveTo(1.5, -30);
+          ctx.lineTo(13, -34);
+          ctx.lineTo(13, -20);
+          ctx.lineTo(1.5, -24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else if (charId === 'reaper') {
+          // Soul-Harvester Scythe
+          ctx.save();
+          ctx.translate(x + 3, y - 26);
+          ctx.rotate(swingAngle);
+          // Long Obsidian Haft
+          ctx.fillStyle = '#3f3f46';
+          ctx.fillRect(-1.5, -36, 3, 42);
+          // Curved Crescent Scythe Blade
+          ctx.fillStyle = '#e9d5ff';
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -35);
+          ctx.quadraticCurveTo(18, -42, 24, -22);
+          ctx.quadraticCurveTo(14, -33, 0, -29);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      },
+
+      drawRetinueUnits(ctx, heroX, groundY) {
+        const units = [
+          { key: 'squire', offset: -26, color: '#94a3b8', size: 13 },
+          { key: 'archer', offset: -42, color: '#389e6b', size: 13 },
+          { key: 'arcanist', offset: -58, color: '#38bdf8', size: 14 },
+          { key: 'paladin', offset: -74, color: '#d4af63', size: 15 },
+          { key: 'golem', offset: -94, color: '#a855f7', size: 20 }
+        ];
+
+        units.forEach((u, idx) => {
+          if (state.retinue[u.key] <= 0) return;
+          const ux = heroX + u.offset;
+          if (ux < 12) return;
+          const uy = groundY + Math.sin(this.time * 4 + idx) * 1.5;
+
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = u.color;
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(ux - u.size * 0.4, uy - u.size * 1.6, u.size * 0.8, u.size * 1.3);
+          ctx.strokeRect(ux - u.size * 0.4, uy - u.size * 1.6, u.size * 0.8, u.size * 1.3);
+
+          ctx.fillStyle = u.color;
+          ctx.beginPath();
+          ctx.arc(ux, uy - u.size * 1.9, u.size * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      },
+
+      drawEnemy(ctx, x, y) {
+        const isBoss = combat.isBoss;
+        const scale = isBoss ? 1.45 : 1.0;
+
+        // Ground Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 18 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        // Boss Aura Ring
+        if (isBoss) {
+          ctx.strokeStyle = `rgba(201, 59, 59, ${0.35 + Math.sin(this.time * 5) * 0.2})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, -24, 28, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Body Silhouette
+        ctx.fillStyle = this.enemyFlash > 0.2 ? '#ffffff' : (isBoss ? '#3b0d0d' : '#262930');
+        ctx.strokeStyle = isBoss ? '#d4af63' : '#64748b';
+        ctx.lineWidth = 1.5;
+
+        if (combat.enemyShape === 'beast') {
+          // Low crouching beast
+          ctx.beginPath();
+          ctx.ellipse(0, -16, 18, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Glowing eyes
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-12, -19, 4, 2.5);
+        } else if (combat.enemyShape === 'wraith' || combat.enemyShape === 'boss_wraith') {
+          // Hovering spectral cloak with tattered hem
+          const floatOffset = Math.sin(this.time * 4) * 3;
+          ctx.beginPath();
+          ctx.moveTo(0, -48 + floatOffset);
+          ctx.lineTo(-16, -12 + floatOffset);
+          ctx.lineTo(-8, -18 + floatOffset);
+          ctx.lineTo(0, -10 + floatOffset);
+          ctx.lineTo(8, -18 + floatOffset);
+          ctx.lineTo(16, -12 + floatOffset);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Spectral eye glow
+          ctx.fillStyle = isBoss ? '#c084fc' : '#38bdf8';
+          ctx.fillRect(-5, -36 + floatOffset, 4, 3);
+        } else if (combat.enemyShape === 'wyrm' || combat.enemyShape === 'boss_wyrm') {
+          // Winged draconic silhouette
+          ctx.beginPath();
+          ctx.moveTo(-8, -8);
+          ctx.lineTo(-14, -36);
+          ctx.lineTo(-26, -48); // Wingtip
+          ctx.lineTo(-4, -32);
+          ctx.lineTo(10, -44);  // Head
+          ctx.lineTo(14, -14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(3, -39, 4, 2.5);
+        } else {
+          // Towering humanoid / construct / boss
+          ctx.beginPath();
+          ctx.moveTo(-13, -6);
+          ctx.lineTo(-10, -40);
+          ctx.lineTo(10, -40);
+          ctx.lineTo(13, -6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Horns / Crown for Boss
+          if (isBoss) {
+            ctx.fillStyle = '#d4af63';
+            ctx.beginPath();
+            ctx.moveTo(-9, -40);
+            ctx.lineTo(-14, -52);
+            ctx.lineTo(-4, -42);
+            ctx.moveTo(9, -40);
+            ctx.lineTo(14, -52);
+            ctx.lineTo(4, -42);
+            ctx.fill();
+          }
+
+          // Menacing Eyes
+          ctx.fillStyle = isBoss ? '#fbbf24' : '#ef4444';
+          ctx.fillRect(-7, -33, 4, 2.5);
+          ctx.fillRect(-1, -33, 4, 2.5);
+        }
+
+        ctx.restore();
+      }
+    };
+
+    /* ==========================================================================
+       5. NUMBER FORMATTING & MATH HELPERS
+       ========================================================================== */
+    function formatNum(num) {
+      if (num < 1000) return Math.floor(num).toLocaleString();
+      const suffixes = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
+      const tier = Math.floor(Math.log10(num) / 3);
+      if (tier >= suffixes.length) return num.toExponential(2);
+      const scale = Math.pow(10, tier * 3);
+      const scaled = num / scale;
+      return scaled.toFixed(scaled < 10 ? 2 : 1) + suffixes[tier];
+    }
+
+    function getActiveCharacter() {
+      return CHARACTERS.find(c => c.id === state.activeCharacter) || CHARACTERS[0];
+    }
+
+    function getHeroStats() {
+      const char = getActiveCharacter();
+      const m = char.mods;
+
+      const essenceMult = 1 + (state.essence * 0.10);
+      const mightMult = 1 + (state.astral.might * 0.25);
+      const greedMult = 1 + (state.astral.greed * 0.25);
+
+      const gearTierMult = Math.pow(1.65, state.gear.tier);
+      const weaponBonus = (4 + state.gear.weaponLvl * 3) * gearTierMult;
+      const armorDefBonus = (2 + state.gear.armorLvl * 2) * gearTierMult;
+      const armorHpBonus = (25 + state.gear.armorLvl * 20) * gearTierMult;
+      const relicCritBonus = (2 + state.gear.relicLvl * 0.8);
+      const relicGoldBonus = 1 + ((10 + state.gear.relicLvl * 5) / 100);
+
+      const baseAtk = 6 + (state.level * 2) + (state.training.atk * 4) + weaponBonus;
+      const atk = Math.floor(baseAtk * essenceMult * mightMult * m.atkMult);
+
+      const maxHp = Math.floor((80 + (state.level * 20) + (state.training.hp * 30) + armorHpBonus) * m.hpMult);
+      const def = Math.floor(((state.training.def * 2) + armorDefBonus) * m.defMult);
+      const regen = (2.5 + (state.level * 0.8) + (state.training.regen * 2.2)) * m.regenMult;
+      const atkSpd = Math.min(6.5, 1.35 * Math.pow(1.05, state.training.spd) * m.spdMult);
+      const critChance = Math.min(85, 5.0 + (state.training.crit * 1.5) + relicCritBonus + m.critBonus);
+      const critMult = 1.5 + (state.gear.tier * 0.15) + m.critDmgBonus;
+      const trueDmgPct = m.trueDmgPct || 0;
+      const lifestealPct = m.lifestealPct || 0;
+      const farmModeBonus = state.autoAdvance ? 1.0 : 1.35;
+      const goldMult = essenceMult * greedMult * relicGoldBonus * farmModeBonus;
+
+      let rawDps = 0;
+      RETINUE_UNITS.forEach(u => {
+        rawDps += state.retinue[u.id] * u.baseDps;
+      });
+      const retinueDps = rawDps * essenceMult * mightMult * 1.5;
+
+      const cp = Math.floor(atk * (1 + trueDmgPct) * atkSpd + (maxHp / 5) + def * 3 + retinueDps);
+
+      return { atk, maxHp, def, regen, atkSpd, critChance, critMult, trueDmgPct, lifestealPct, goldMult, retinueDps, cp, char };
+    }
+
+    function getMaxXp() {
+      return Math.floor(50 * Math.pow(1.28, state.level - 1));
+    }
+
+    /* ==========================================================================
+       6. COMBAT & ENEMY SPAWNING ENGINE
+       ========================================================================== */
+    function spawnEnemy() {
+      const isBoss = (state.wave === 5);
+      combat.isBoss = isBoss;
+      combat.enemySwingProgress = 0;
+
+      const stageScale = Math.pow(1.36, state.stage - 1);
+      const waveScale = 1 + (state.wave - 1) * 0.12;
+
+      if (isBoss) {
+        const bossTemplate = BOSS_TYPES[(state.stage - 1) % BOSS_TYPES.length];
+        combat.enemyName = bossTemplate.name;
+        combat.enemyAffix = bossTemplate.affix;
+        combat.enemyIcon = bossTemplate.icon;
+        combat.enemyShape = bossTemplate.shape;
+        combat.enemyMaxHp = Math.floor(140 * stageScale);
+        combat.enemyAtk = Math.floor(7 * Math.pow(1.28, state.stage - 1));
+        combat.bossTimer = 30.0;
+      } else {
+        const zone = [...ZONES].reverse().find(z => state.stage >= z.minStage) || ZONES[0];
+        const template = ENEMY_TYPES[Math.floor(Math.random() * ENEMY_TYPES.length)];
+        combat.enemyName = `${zone.prefix} ${template.name}`;
+        combat.enemyAffix = template.affix;
+        combat.enemyIcon = template.icon;
+        combat.enemyShape = template.shape;
+        combat.enemyMaxHp = Math.floor(32 * stageScale * waveScale * template.hpMult);
+        combat.enemyAtk = Math.floor(3.5 * Math.pow(1.26, state.stage - 1) * template.atkMult);
+      }
+
+      combat.enemyHp = combat.enemyMaxHp;
+      updateArenaVisuals();
+    }
+
+    function dealDamageToEnemy(amount, isCrit = false, source = 'hero') {
+      if (combat.enemyHp <= 0) return;
+
+      const stats = getHeroStats();
+      let trueBonus = 0;
+      if ((source === 'hero' || source === 'heavy') && stats.trueDmgPct > 0) {
+        // True Damage ignores wave/boss armor scaling and deals pure unmitigated bonus damage
+        trueBonus = Math.max(1, Math.floor(amount * stats.trueDmgPct));
+      }
+
+      const totalDmg = amount + trueBonus;
+      combat.enemyHp = Math.max(0, combat.enemyHp - totalDmg);
+
+      // Apply Lifesteal on Hero/Heavy Strikes
+      if ((source === 'hero' || source === 'heavy') && stats.lifestealPct > 0 && combat.heroHp < stats.maxHp) {
+        const healAmt = Math.max(1, Math.floor(totalDmg * stats.lifestealPct));
+        combat.heroHp = Math.min(stats.maxHp, combat.heroHp + healAmt);
+        setTimeout(() => {
+          spawnFloatingText(`+${formatNum(healAmt)} HP`, 'text-emerald-400 font-bold text-xs');
+        }, 65);
+      }
+
+      spawnFloatingText(
+        (isCrit ? 'CRIT ' : '') + formatNum(amount),
+        isCrit ? 'text-brass-300 font-bold text-base' : (source === 'retinue' ? 'text-cyan-300 text-xs' : 'text-white text-sm')
+      );
+
+      if (trueBonus > 0) {
+        setTimeout(() => {
+          spawnFloatingText(`+${formatNum(trueBonus)} TRUE`, 'text-rose-400 font-bold text-xs');
+        }, 75);
+      }
+
+      if (source === 'hero' || source === 'heavy') {
+        AudioEngine.playHit(isCrit || source === 'heavy');
+        BattleVisualizer.triggerHeroAttack(isCrit, source === 'heavy');
+      } else if (source === 'retinue') {
+        BattleVisualizer.triggerRetinueVolley();
+      }
+
+      if (combat.enemyHp <= 0) {
+        handleEnemyDefeated();
+      }
+    }
+
+    function handleEnemyDefeated() {
+      const stats = getHeroStats();
+      const baseGold = (8 + state.stage * 5.5) * (combat.isBoss ? 6 : 1);
+      const earnedGold = Math.max(2, Math.floor(baseGold * stats.goldMult));
+      const earnedXp = Math.floor((14 + state.stage * 6.5) * (combat.isBoss ? 4.5 : 1));
+
+      state.gold += earnedGold;
+      gainXp(earnedXp);
+      AudioEngine.playCoin();
+
+      // Occasional Cinder Shard drop from regular waves during active farming
+      if (!combat.isBoss && Math.random() < 0.18) {
+        const waveShards = 1 + Math.floor(state.astral.shards / 2);
+        state.shards += waveShards;
+      }
+
+      if (combat.isBoss) {
+        const shardGain = 3 + Math.floor(state.stage / 2) + state.astral.shards;
+        state.shards += shardGain;
+        addLog(`Slayed ${combat.enemyName}! Looted ${formatNum(earnedGold)} Gold & ${shardGain} Cinder Shards.`, 'text-brass-300 font-semibold');
+
+        if (state.autoAdvance) {
+          state.stage++;
+          if (state.stage > state.maxStageReached) {
+            state.maxStageReached = state.stage;
+          }
+          state.wave = 1;
+        } else {
+          state.wave = 1;
+        }
+      } else {
+        state.wave++;
+      }
+
+      spawnEnemy();
+    }
+
+    function gainXp(amount) {
+      state.xp += amount;
+      let maxXp = getMaxXp();
+      while (state.xp >= maxXp) {
+        state.xp -= maxXp;
+        state.level++;
+        const stats = getHeroStats();
+        combat.heroHp = stats.maxHp;
+        addLog(`Vanguard ascended to Level ${state.level}! Vitality restored.`, 'text-emerald-400 font-semibold');
+        maxXp = getMaxXp();
+      }
+    }
+
+    function manualStrike() {
+      const stats = getHeroStats();
+      const isCrit = Math.random() * 100 < stats.critChance;
+      const dmg = Math.floor(stats.atk * 1.35 * (isCrit ? stats.critMult : 1));
+      dealDamageToEnemy(dmg, isCrit, 'heavy');
+    }
+
+    /* ==========================================================================
+       7. UPGRADES, GEAR FORGING & ASCENSION ACTIONS
+       ========================================================================== */
+    function getUpgradeCost(upg, level, count = 1) {
+      let total = 0;
+      for (let i = 0; i < count; i++) {
+        total += Math.floor(upg.baseCost * Math.pow(upg.costMult, level + i));
+      }
+      return total;
+    }
+
+    function buyTraining(id) {
+      const upg = TRAINING_UPGRADES.find(u => u.id === id);
+      const count = state.buyMultiplier;
+      const cost = getUpgradeCost(upg, state.training[id], count);
+
+      if (state.gold >= cost) {
+        state.gold -= cost;
+        state.training[id] += count;
+        AudioEngine.playUpgrade();
+
+        if (id === 'hp') {
+          combat.heroHp += 30 * count;
+        }
+        renderAllLists();
+      }
+    }
+
+    function getRetinueCost(unit, owned, count = 1) {
+      let total = 0;
+      for (let i = 0; i < count; i++) {
+        total += Math.floor(unit.baseCost * Math.pow(1.15, owned + i));
+      }
+      return total;
+    }
+
+    function hireRetinue(id) {
+      const unit = RETINUE_UNITS.find(u => u.id === id);
+      const count = state.buyMultiplier;
+      const cost = getRetinueCost(unit, state.retinue[id], count);
+
+      if (state.gold >= cost) {
+        state.gold -= cost;
+        state.retinue[id] += count;
+        AudioEngine.playUpgrade();
+        addLog(`Recruited ${count}x ${unit.name} into your sworn retinue.`);
+        renderAllLists();
+      }
+    }
+
+    function getTemperCost(slot) {
+      const lvl = state.gear[`${slot}Lvl`];
+      return Math.floor(5 * Math.pow(1.45, lvl));
+    }
+
+    function temperGear(slot) {
+      const cost = getTemperCost(slot);
+      if (state.shards >= cost) {
+        state.shards -= cost;
+        state.gear[`${slot}Lvl`]++;
+        AudioEngine.playUpgrade();
+        addLog(`Tempered ${slot} to +${state.gear[`${slot}Lvl`]} at the anvil.`, 'text-orange-300');
+        updateGearUI();
+      }
+    }
+
+    function getForgeCost() {
+      return Math.floor(15 * Math.pow(3.2, state.gear.tier));
+    }
+
+    function forgeNewRelic() {
+      if (state.gear.tier >= GEAR_TIERS.length - 1) return;
+      const cost = getForgeCost();
+      if (state.shards >= cost) {
+        state.shards -= cost;
+        state.gear.tier++;
+        state.gear.weaponLvl = 0;
+        state.gear.armorLvl = 0;
+        state.gear.relicLvl = 0;
+        AudioEngine.playUpgrade();
+        const tierObj = GEAR_TIERS[state.gear.tier];
+        addLog(`Smelted higher-tier armaments: ${tierObj.weapon}!`, 'text-brass-300 font-bold');
+        updateGearUI();
+      }
+    }
+
+    function calculatePendingEssence() {
+      if (state.maxStageReached < 10) return 0;
+      return Math.floor(Math.pow(state.maxStageReached - 8, 1.35));
+    }
+
+    function buyAstralPerk(id) {
+      const perk = ASTRAL_PERKS.find(p => p.id === id);
+      const lvl = state.astral[id];
+      if (lvl >= perk.maxLvl) return;
+      const cost = Math.floor(perk.baseCost * Math.pow(1.6, lvl));
+
+      if (state.essence >= cost) {
+        state.essence -= cost;
+        state.astral[id]++;
+        AudioEngine.playUpgrade();
+        renderAstralPerks();
+      }
+    }
+
+    function selectOrUnlockCharacter(id) {
+      const char = CHARACTERS.find(c => c.id === id);
+      if (!char) return;
+
+      const isUnlocked = state.unlockedCharacters.includes(id);
+      if (!isUnlocked) {
+        if (state.gold < char.unlockCost) return;
+        state.gold -= char.unlockCost;
+        state.unlockedCharacters.push(id);
+        state.activeCharacter = id;
+        const stats = getHeroStats();
+        combat.heroHp = stats.maxHp;
+        AudioEngine.playUpgrade();
+        addLog(`Unlocked & deployed ${char.name}!`, 'text-brass-300 font-bold');
+        saveGame();
+        renderAllLists();
+      } else if (state.activeCharacter !== id) {
+        const oldStats = getHeroStats();
+        const hpRatio = oldStats.maxHp > 0 ? combat.heroHp / oldStats.maxHp : 1;
+        state.activeCharacter = id;
+        const newStats = getHeroStats();
+        combat.heroHp = Math.max(1, Math.min(newStats.maxHp, newStats.maxHp * hpRatio));
+        AudioEngine.playUpgrade();
+        addLog(`Switched Vanguard to ${char.name}.`, 'text-brass-300');
+        saveGame();
+        renderAllLists();
+      }
+    }
+
+    function triggerAscension() {
+      const pending = calculatePendingEssence();
+      if (pending <= 0) return;
+
+      showModal(
+        'Rite of Rekindling',
+        `<p>You will gain <strong class="text-cyan-300">+${pending} Astral Essence</strong>.</p>
+         <p class="text-slate-400">Your Depth, Gold, Level, Drill Training, and Sworn Retinue will reset. Your Astral Essence, Constellations, and Cinder Shards remain eternal.</p>`,
+        [
+          { text: 'Cancel', class: 'btn-tactile px-3 py-2 rounded text-xs font-mono', onClick: closeModal },
+          {
+            text: 'Rekindle Flame',
+            class: 'btn-brass px-3 py-2 rounded text-xs font-mono',
+            onClick: () => {
+              state.essence += pending;
+              state.gold = 0;
+              state.level = 1;
+              state.xp = 0;
+              state.stage = 1;
+              state.maxStageReached = 1;
+              state.wave = 1;
+              state.training = { atk: 0, hp: 0, def: 0, regen: 0, crit: 0, spd: 0 };
+              state.retinue = { squire: 0, archer: 0, arcanist: 0, paladin: 0, golem: 0 };
+              state.gear = { tier: 0, weaponLvl: 0, armorLvl: 0, relicLvl: 0 };
+
+              const stats = getHeroStats();
+              combat.heroHp = stats.maxHp;
+              spawnEnemy();
+              renderAllLists();
+              updateGearUI();
+              saveGame();
+              closeModal();
+              addLog(`The Rite is complete. Harvested ${pending} Astral Essence!`, 'text-cyan-300 font-bold');
+            }
+          }
+        ]
+      );
+    }
+
+    /* ==========================================================================
+       8. NAVIGATION (DESKTOP + MOBILE) & UI INTERACTIONS
+       ========================================================================== */
+    function switchMobileView(view) {
+      const secArena = document.getElementById('mobile-sec-arena');
+      const secCommand = document.getElementById('mobile-sec-command');
+
+      secArena.classList.add('hidden');
+      secCommand.classList.add('hidden');
+
+      if (view === 'arena') {
+        secArena.classList.remove('hidden');
+        secArena.classList.add('flex');
+        setTimeout(() => BattleVisualizer.resize(), 10);
+      } else {
+        secCommand.classList.remove('hidden');
+        secCommand.classList.add('flex');
+        switchTab(view);
+      }
+
+      ['arena', 'training', 'forge', 'retinue', 'ascend'].forEach(id => {
+        const btn = document.getElementById(`mnav-${id}`);
+        if (btn) {
+          btn.className = id === view
+            ? 'mobile-nav-active flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase'
+            : 'text-slate-400 flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase';
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      ['training', 'forge', 'retinue', 'ascend'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-2 px-1 rounded text-xs font-display font-bold tracking-wider uppercase bg-obsidian-800 text-brass-300 border border-brass-500/40';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-2 px-1 rounded text-xs font-display font-bold tracking-wider uppercase text-slate-400 hover:text-slate-200';
+        }
+      });
+    }
+
+    function toggleBuyMultiplier() {
+      const cycle = [1, 5, 10, 25];
+      const nextIdx = (cycle.indexOf(state.buyMultiplier) + 1) % cycle.length;
+      state.buyMultiplier = cycle[nextIdx];
+      document.getElementById('btn-buy-mult').textContent = `Buy: ${state.buyMultiplier}x`;
+      renderAllLists();
+    }
+
+    function toggleAutoAdvance() {
+      state.autoAdvance = !state.autoAdvance;
+      const btn = document.getElementById('btn-auto-advance');
+      if (state.autoAdvance) {
+        btn.textContent = 'AUTO';
+        btn.className = 'px-2.5 py-1.5 rounded text-[11px] font-mono font-semibold bg-emerald-600/20 text-emerald-400 border border-emerald-500/40';
+      } else {
+        btn.textContent = 'FARM';
+        btn.className = 'px-2.5 py-1.5 rounded text-[11px] font-mono font-semibold bg-amber-600/20 text-amber-400 border border-amber-500/40';
+      }
+    }
+
+    function switchMobileView(view) {
+      const secArena = document.getElementById('mobile-sec-arena');
+      const secCommand = document.getElementById('mobile-sec-command');
+
+      secArena.classList.add('hidden');
+      secCommand.classList.add('hidden');
+
+      if (view === 'arena') {
+        secArena.classList.remove('hidden');
+        secArena.classList.add('flex');
+        setTimeout(() => BattleVisualizer.resize(), 10);
+      } else {
+        secCommand.classList.remove('hidden');
+        secCommand.classList.add('flex');
+        switchTab(view);
+      }
+
+      ['arena', 'characters', 'training', 'forge', 'retinue', 'ascend'].forEach(id => {
+        const btn = document.getElementById(`mnav-${id}`);
+        if (btn) {
+          btn.className = id === view
+            ? 'mobile-nav-active flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase'
+            : 'text-slate-400 flex flex-col items-center justify-center gap-1 text-xs font-display font-bold tracking-wider uppercase';
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      ['characters', 'training', 'forge', 'retinue', 'ascend'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (!panel || !btn) return;
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-2 px-1 rounded text-[11px] font-display font-bold tracking-wider uppercase bg-obsidian-800 text-brass-300 border border-brass-500/40';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-2 px-1 rounded text-[11px] font-display font-bold tracking-wider uppercase text-slate-400 hover:text-slate-200';
+        }
+      });
+    }
+
+    function changeStage(delta) {
+      const target = state.stage + delta;
+      if (target >= 1 && target <= state.maxStageReached) {
+        state.stage = target;
+        state.wave = 1;
+        spawnEnemy();
+      }
+    }
+
+    function spawnFloatingText(text, colorClass) {
+      const layer = document.getElementById('floating-text-layer');
+      const el = document.createElement('div');
+      const offsetX = 35 + (Math.random() - 0.5) * 50;
+      el.className = `absolute left-1/2 top-1/3 -translate-x-1/2 font-mono pointer-events-none animate-damage drop-shadow ${colorClass}`;
+      el.style.marginLeft = `${offsetX}px`;
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 850);
+    }
+
+    function addLog(msg, colorClass = 'text-slate-300') {
+      const log = document.getElementById('combat-log');
+      log.className = `flex-1 truncate font-mono text-xs ${colorClass}`;
+      log.textContent = `> ${msg}`;
+    }
+
+    /* ==========================================================================
+       9. DYNAMIC LIST RENDERING
+       ========================================================================== */
+    function renderCharactersList() {
+      const cList = document.getElementById('characters-list');
+      if (!cList) return;
+      const activeChar = getActiveCharacter();
+      const badge = document.getElementById('active-char-badge');
+      if (badge) badge.textContent = `Active: ${activeChar.name}`;
+
+      cList.innerHTML = CHARACTERS.map(char => {
+        const isUnlocked = state.unlockedCharacters.includes(char.id);
+        const isActive = state.activeCharacter === char.id;
+        const borderClass = isActive
+          ? 'border-brass-500 bg-obsidian-900'
+          : 'border-obsidian-700 bg-obsidian-950';
+
+        let actionHtml = '';
+        if (isActive) {
+          actionHtml = `<span class="px-2.5 py-1.5 rounded text-[10px] font-mono font-bold uppercase bg-brass-500/20 text-brass-300 border border-brass-500/40 shrink-0">Active</span>`;
+        } else if (isUnlocked) {
+          actionHtml = `<button onclick="selectOrUnlockCharacter('${char.id}')" class="btn-tactile px-3 py-1.5 rounded text-[11px] font-mono font-semibold text-slate-200 shrink-0">Deploy</button>`;
+        } else {
+          actionHtml = `<button id="btn-unlock-char-${char.id}" onclick="selectOrUnlockCharacter('${char.id}')" class="btn-brass px-3 py-1.5 rounded text-[11px] font-mono shrink-0 text-right">
+            <div>Unlock</div>
+            <div class="text-[10px]"><i class="fa-solid fa-coins"></i> ${formatNum(char.unlockCost)}</div>
+          </button>`;
+        }
+
+        return `
+          <div class="border ${borderClass} rounded p-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded bg-obsidian-850 border border-obsidian-700 flex items-center justify-center shrink-0" style="color: ${char.color}">
+                <i class="fa-solid ${char.icon} text-sm"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display font-bold text-xs text-slate-100 truncate">${char.name}</span>
+                  <span class="text-[10px] font-mono text-slate-500 truncate hidden sm:inline">&bull; ${char.weaponLabel}</span>
+                </div>
+                <p class="text-[11px] font-mono text-brass-300/90 leading-snug">${char.traitLabel}</p>
+              </div>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAllLists() {
+      renderCharactersList();
+      const tList = document.getElementById('training-list');
+      tList.innerHTML = TRAINING_UPGRADES.map(upg => {
+        const lvl = state.training[upg.id];
+        const cost = getUpgradeCost(upg, lvl, state.buyMultiplier);
+        return `
+          <div class="bg-obsidian-950 border border-obsidian-700 rounded p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded bg-obsidian-850 border border-obsidian-700 flex items-center justify-center text-brass-400 shrink-0">
+                <i class="fa-solid ${upg.icon} text-xs"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-xs text-slate-200 truncate">${upg.name}</span>
+                  <span class="text-[10px] font-mono text-slate-400">Lv.${lvl}</span>
+                </div>
+                <p class="text-[11px] font-mono text-slate-400 truncate">${upg.desc}</p>
+              </div>
+            </div>
+            <button id="btn-train-${upg.id}" onclick="buyTraining('${upg.id}')" class="btn-tactile px-3 py-2 rounded text-[11px] font-mono shrink-0 text-right">
+              <div class="text-slate-200 font-semibold">+${state.buyMultiplier}</div>
+              <div class="text-brass-300"><i class="fa-solid fa-coins text-[10px]"></i> ${formatNum(cost)}</div>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const rList = document.getElementById('retinue-list');
+      rList.innerHTML = RETINUE_UNITS.map(unit => {
+        const owned = state.retinue[unit.id];
+        const cost = getRetinueCost(unit, owned, state.buyMultiplier);
+        return `
+          <div class="bg-obsidian-950 border border-obsidian-700 rounded p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded bg-obsidian-850 border border-obsidian-700 flex items-center justify-center text-cyan-400 shrink-0">
+                <i class="fa-solid ${unit.icon} text-xs"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-xs text-slate-200 truncate">${unit.name}</span>
+                  <span class="text-[10px] font-mono px-1.5 bg-obsidian-800 rounded text-slate-300">x${owned}</span>
+                </div>
+                <p class="text-[11px] font-mono text-slate-400 truncate">${unit.role} &bull; ${formatNum(unit.baseDps)} base DPS</p>
+              </div>
+            </div>
+            <button id="btn-hire-${unit.id}" onclick="hireRetinue('${unit.id}')" class="btn-tactile px-3 py-2 rounded text-[11px] font-mono shrink-0 text-right">
+              <div class="text-slate-200 font-semibold">Recruit</div>
+              <div class="text-brass-300"><i class="fa-solid fa-coins text-[10px]"></i> ${formatNum(cost)}</div>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      renderAstralPerks();
+    }
+
+    function renderAstralPerks() {
+      const aList = document.getElementById('astral-perks-list');
+      aList.innerHTML = ASTRAL_PERKS.map(perk => {
+        const lvl = state.astral[perk.id];
+        const isMax = lvl >= perk.maxLvl;
+        const cost = Math.floor(perk.baseCost * Math.pow(1.6, lvl));
+        return `
+          <div class="bg-obsidian-950 border border-obsidian-700 rounded p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-cyan-200">${perk.name} <span class="font-mono text-[10px] text-slate-400">(${lvl}/${perk.maxLvl})</span></div>
+              <div class="text-[11px] font-mono text-slate-400">${perk.desc}</div>
+            </div>
+            <button onclick="buyAstralPerk('${perk.id}')" ${isMax || state.essence < cost ? 'disabled' : ''} class="btn-tactile px-3 py-1.5 rounded text-[11px] font-mono shrink-0">
+              ${isMax ? 'MAXED' : `${cost} <i class="fa-solid fa-gem text-cyan-400"></i>`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateGearUI() {
+      const tier = GEAR_TIERS[state.gear.tier];
+      const gearTierMult = Math.pow(1.65, state.gear.tier);
+
+      document.getElementById('eq-weapon-name').textContent = tier.weapon;
+      document.getElementById('eq-weapon-lvl').textContent = `+${state.gear.weaponLvl}`;
+      document.getElementById('eq-weapon-stat').textContent = `+${formatNum((4 + state.gear.weaponLvl * 3) * gearTierMult)} Strike DMG`;
+      document.getElementById('cost-temper-weapon').textContent = getTemperCost('weapon');
+
+      document.getElementById('eq-armor-name').textContent = tier.armor;
+      document.getElementById('eq-armor-lvl').textContent = `+${state.gear.armorLvl}`;
+      document.getElementById('eq-armor-stat').textContent = `+${formatNum((2 + state.gear.armorLvl * 2) * gearTierMult)} Armor, +${formatNum((25 + state.gear.armorLvl * 20) * gearTierMult)} HP`;
+      document.getElementById('cost-temper-armor').textContent = getTemperCost('armor');
+
+      document.getElementById('eq-relic-name').textContent = tier.relic;
+      document.getElementById('eq-relic-lvl').textContent = `+${state.gear.relicLvl}`;
+      document.getElementById('eq-relic-stat').textContent = `+${(2 + state.gear.relicLvl * 0.8).toFixed(1)}% Crit, +${10 + state.gear.relicLvl * 5}% Gold`;
+      document.getElementById('cost-temper-relic').textContent = getTemperCost('relic');
+
+      const forgeBtn = document.getElementById('btn-forge');
+      if (state.gear.tier >= GEAR_TIERS.length - 1) {
+        forgeBtn.disabled = true;
+        forgeBtn.innerHTML = `<span class="text-brass-300 font-semibold mx-auto">MAX ARMAMENT TIER REACHED</span>`;
+      } else {
+        document.getElementById('cost-forge').textContent = getForgeCost();
+      }
+    }
+
+    function updateArenaVisuals() {
+      const zone = [...ZONES].reverse().find(z => state.stage >= z.minStage) || ZONES[0];
+      document.getElementById('zone-name').textContent = zone.name;
+      document.getElementById('stage-num').textContent = state.stage;
+      document.getElementById('wave-num').textContent = state.wave;
+
+      document.getElementById('enemy-name').textContent = combat.enemyName;
+      document.getElementById('enemy-affix').textContent = combat.enemyAffix;
+
+      const badge = document.getElementById('boss-badge');
+      const timerWrap = document.getElementById('boss-timer-wrap');
+      const arenaBox = document.getElementById('arena-box');
+
+      if (combat.isBoss) {
+        badge.classList.remove('hidden');
+        timerWrap.classList.remove('hidden');
+        arenaBox.classList.add('boss-aura', 'border-brass-500');
+      } else {
+        badge.classList.add('hidden');
+        timerWrap.classList.add('hidden');
+        arenaBox.classList.remove('boss-aura', 'border-brass-500');
+      }
+
+      document.getElementById('btn-prev-stage').disabled = state.stage <= 1;
+      document.getElementById('btn-next-stage').disabled = state.stage >= state.maxStageReached;
+    }
+
+    /* ==========================================================================
+       10. MAIN REAL-TIME SIMULATION LOOP (60 FPS Delta-Time)
+       ========================================================================== */
+    let lastFrameTime = performance.now();
+    let retinueTickAccumulator = 0;
+
+    function gameLoop(now) {
+      const dt = Math.min(0.25, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      const stats = getHeroStats();
+
+      // 1. Hero Passive Regeneration
+      if (combat.heroHp < stats.maxHp) {
+        combat.heroHp = Math.min(stats.maxHp, combat.heroHp + stats.regen * dt);
+      }
+
+      // 2. Hero Attack Swing Timer
+      combat.heroSwingProgress += stats.atkSpd * dt;
+      if (combat.heroSwingProgress >= 1.0) {
+        combat.heroSwingProgress -= 1.0;
+        const isCrit = Math.random() * 100 < stats.critChance;
+        const dmg = Math.floor(stats.atk * (isCrit ? stats.critMult : 1));
+        dealDamageToEnemy(dmg, isCrit, 'hero');
+      }
+
+      // 3. Retinue Passive DPS (Snappy 0.25s ticks)
+      if (stats.retinueDps > 0) {
+        retinueTickAccumulator += dt;
+        if (retinueTickAccumulator >= 0.25) {
+          const tickDmg = Math.floor(stats.retinueDps * retinueTickAccumulator);
+          retinueTickAccumulator = 0;
+          if (tickDmg > 0) dealDamageToEnemy(tickDmg, false, 'retinue');
+        }
+      }
+
+      // 4. Enemy Attack Swing Timer
+      combat.enemySwingProgress += 0.65 * dt;
+      if (combat.enemySwingProgress >= 1.0) {
+        combat.enemySwingProgress -= 1.0;
+        const mitigated = Math.max(1, combat.enemyAtk - stats.def);
+        combat.heroHp = Math.max(0, combat.heroHp - mitigated);
+        BattleVisualizer.triggerEnemyAttack();
+
+        if (combat.heroHp <= 0) {
+          combat.heroHp = stats.maxHp;
+          if (state.stage > 1) {
+            state.stage--;
+            state.wave = 1;
+            addLog(`Overwhelmed! Retreated to Depth ${state.stage} to regroup.`, 'text-crimson-500');
+          } else {
+            state.wave = 1;
+            addLog(`Knocked down! Recovered your footing at the gates.`, 'text-crimson-500');
+          }
+          spawnEnemy();
+        }
+      }
+
+      // 5. Boss Enrage Timer
+      if (combat.isBoss) {
+        combat.bossTimer -= dt;
+        if (combat.bossTimer <= 0) {
+          addLog(`The Warden outlasted your assault! Pushing wave back.`, 'text-orange-400');
+          state.wave = 1;
+          spawnEnemy();
+        }
+      }
+
+      // 6. Render Battlefield Canvas & Telemetry
+      BattleVisualizer.updateAndRender(dt);
+      updateTelemetryUI(stats);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateTelemetryUI(stats) {
+      document.getElementById('res-gold').textContent = formatNum(state.gold);
+      document.getElementById('res-shards').textContent = formatNum(state.shards);
+      document.getElementById('res-essence').textContent = formatNum(state.essence);
+
+      document.getElementById('hero-class-name').textContent = stats.char.shortName;
+      document.getElementById('hero-level').textContent = state.level;
+      const hpCeil = formatNum(Math.ceil(combat.heroHp));
+      const maxHpFmt = formatNum(stats.maxHp);
+      document.getElementById('hero-hp').textContent = hpCeil;
+      document.getElementById('hero-max-hp').textContent = maxHpFmt;
+      document.getElementById('hero-hp-bar').style.width = `${(combat.heroHp / stats.maxHp) * 100}%`;
+
+      document.getElementById('stat-atk').textContent = formatNum(stats.atk);
+      document.getElementById('stat-def').textContent = formatNum(stats.def);
+      document.getElementById('stat-crit').textContent = `${stats.critChance.toFixed(1)}%`;
+      document.getElementById('retinue-total-dps').textContent = `${formatNum(stats.retinueDps)}/s`;
+
+      document.getElementById('enemy-hp').textContent = formatNum(Math.ceil(combat.enemyHp));
+      document.getElementById('enemy-max-hp').textContent = formatNum(combat.enemyMaxHp);
+      document.getElementById('enemy-hp-bar').style.width = `${(combat.enemyHp / combat.enemyMaxHp) * 100}%`;
+      document.getElementById('hero-swing-bar').style.width = `${combat.heroSwingProgress * 100}%`;
+      document.getElementById('enemy-swing-bar').style.width = `${combat.enemySwingProgress * 100}%`;
+      if (combat.isBoss) {
+        document.getElementById('boss-timer').textContent = `${Math.max(0, combat.bossTimer).toFixed(1)}s`;
+      }
+
+      const pendingEss = calculatePendingEssence();
+      document.getElementById('pending-essence').textContent = formatNum(pendingEss);
+      document.getElementById('btn-ascend').disabled = pendingEss <= 0;
+
+      TRAINING_UPGRADES.forEach(upg => {
+        const btn = document.getElementById(`btn-train-${upg.id}`);
+        if (btn) btn.disabled = state.gold < getUpgradeCost(upg, state.training[upg.id], state.buyMultiplier);
+      });
+
+      CHARACTERS.forEach(char => {
+        if (!state.unlockedCharacters.includes(char.id)) {
+          const btn = document.getElementById(`btn-unlock-char-${char.id}`);
+          if (btn) btn.disabled = state.gold < char.unlockCost;
+        }
+      });
+
+      RETINUE_UNITS.forEach(unit => {
+        const btn = document.getElementById(`btn-hire-${unit.id}`);
+        if (btn) btn.disabled = state.gold < getRetinueCost(unit, state.retinue[unit.id], state.buyMultiplier);
+      });
+
+      document.getElementById('btn-temper-weapon').disabled = state.shards < getTemperCost('weapon');
+      document.getElementById('btn-temper-armor').disabled = state.shards < getTemperCost('armor');
+      document.getElementById('btn-temper-relic').disabled = state.shards < getTemperCost('relic');
+      if (state.gear.tier < GEAR_TIERS.length - 1) {
+        document.getElementById('btn-forge').disabled = state.shards < getForgeCost();
+      }
+    }
+
+    /* ==========================================================================
+       11. PERSISTENCE, SAVE/LOAD SLOTS, EXPORT/IMPORT & PWA MOBILE INSTALL
+       ========================================================================== */
+    const SAVE_KEY = 'aethelgard_iron_ember_save_v1';
+    const SLOT_KEYS = [
+      'aethelgard_iron_ember_slot_1',
+      'aethelgard_iron_ember_slot_2',
+      'aethelgard_iron_ember_slot_3'
+    ];
+
+    function mergeWithDefaultState(parsed) {
+      const unlocked = Array.isArray(parsed.unlockedCharacters) && parsed.unlockedCharacters.length > 0
+        ? Array.from(new Set(['knight', ...parsed.unlockedCharacters]))
+        : ['knight'];
+      const active = unlocked.includes(parsed.activeCharacter) ? parsed.activeCharacter : 'knight';
+
+      return {
+        ...DEFAULT_STATE,
+        ...parsed,
+        activeCharacter: active,
+        unlockedCharacters: unlocked,
+        training: { ...DEFAULT_STATE.training, ...(parsed.training || {}) },
+        retinue: { ...DEFAULT_STATE.retinue, ...(parsed.retinue || {}) },
+        gear: { ...DEFAULT_STATE.gear, ...(parsed.gear || {}) },
+        astral: { ...DEFAULT_STATE.astral, ...(parsed.astral || {}) }
+      };
+    }
+
+    function saveGame() {
+      state.lastSaveTime = Date.now();
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Save failed', e);
+      }
+    }
+
+    function manualSave() {
+      saveGame();
+      addLog('Chronicle inscribed to auto-save memory.', 'text-brass-300');
+    }
+
+    function saveToSlot(slotIdx) {
+      state.lastSaveTime = Date.now();
+      try {
+        localStorage.setItem(SLOT_KEYS[slotIdx], JSON.stringify(state));
+        saveGame();
+        AudioEngine.playUpgrade();
+        addLog(`Chronicle sealed into Archive Slot ${slotIdx + 1}.`, 'text-brass-300');
+        openSaveLoadModal();
+      } catch (e) {
+        addLog('Failed to write save slot.', 'text-crimson-500');
+      }
+    }
+
+    function loadFromSlot(slotIdx) {
+      try {
+        const raw = localStorage.getItem(SLOT_KEYS[slotIdx]);
+        if (!raw) return;
+        applyLoadedState(JSON.parse(raw));
+        closeModal();
+        addLog(`Restored Chronicle from Archive Slot ${slotIdx + 1}.`, 'text-emerald-400 font-semibold');
+      } catch (e) {
+        addLog('Corrupted archive slot.', 'text-crimson-500');
+      }
+    }
+
+    function applyLoadedState(parsed) {
+      state = mergeWithDefaultState(parsed);
+      const stats = getHeroStats();
+      combat.heroHp = stats.maxHp;
+      saveGame();
+      renderAllLists();
+      updateGearUI();
+      spawnEnemy();
+      AudioEngine.playUpgrade();
+    }
+
+    function getEncodedSaveString() {
+      state.lastSaveTime = Date.now();
+      const json = JSON.stringify(state);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function copySaveString() {
+      const box = document.getElementById('save-export-box');
+      if (!box) return;
+      box.value = getEncodedSaveString();
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        addLog('Chronicle cipher copied to clipboard.', 'text-brass-300');
+      } catch (e) {
+        addLog('Select and copy the cipher manually.', 'text-slate-300');
+      }
+    }
+
+    function importSaveString() {
+      const box = document.getElementById('save-import-box');
+      if (!box || !box.value.trim()) return;
+      try {
+        const rawStr = box.value.trim();
+        const json = rawStr.startsWith('{')
+          ? rawStr
+          : decodeURIComponent(escape(atob(rawStr)));
+        const parsed = JSON.parse(json);
+        if (typeof parsed.gold !== 'number' || typeof parsed.stage !== 'number') {
+          throw new Error('Invalid chronicle structure');
+        }
+        applyLoadedState(parsed);
+        closeModal();
+        addLog('Chronicle cipher successfully imported!', 'text-emerald-400 font-bold');
+      } catch (e) {
+        addLog('Invalid Chronicle cipher. Import aborted.', 'text-crimson-500');
+      }
+    }
+
+    function downloadSaveFile() {
+      saveGame();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aethelgard-depth-${state.stage}-save.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      addLog('Downloaded Chronicle JSON backup.', 'text-brass-300');
+    }
+
+    function handleSaveFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (typeof parsed.gold !== 'number' || typeof parsed.stage !== 'number') {
+            throw new Error('Invalid save file');
+          }
+          applyLoadedState(parsed);
+          closeModal();
+          addLog('Loaded Chronicle from backup file!', 'text-emerald-400 font-bold');
+        } catch (err) {
+          addLog('Invalid save file format.', 'text-crimson-500');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openSaveLoadModal() {
+      saveGame();
+      const slotsHtml = SLOT_KEYS.map((key, idx) => {
+        const raw = localStorage.getItem(key);
+        let info = '<span class="text-slate-500">Empty Archive Slot</span>';
+        let hasData = false;
+        if (raw) {
+          try {
+            const d = JSON.parse(raw);
+            hasData = true;
+            const dateStr = new Date(d.lastSaveTime || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            info = `<span class="text-slate-200">Depth ${d.stage} &bull; Lv.${d.level}</span> <span class="text-brass-300">(${formatNum(d.gold)}g)</span> <span class="text-slate-500 text-[10px]">@${dateStr}</span>`;
+          } catch (e) {}
+        }
+        return `
+          <div class="bg-obsidian-950 border border-obsidian-700 rounded p-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-mono font-bold text-brass-400">SLOT ${idx + 1}</div>
+              <div class="text-[11px] font-mono truncate">${info}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="saveToSlot(${idx})" class="btn-tactile px-2.5 py-1.5 rounded text-[11px] font-mono text-brass-300">Save</button>
+              <button onclick="loadFromSlot(${idx})" ${hasData ? '' : 'disabled'} class="btn-tactile px-2.5 py-1.5 rounded text-[11px] font-mono text-emerald-400">Load</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const cipher = getEncodedSaveString();
+      const installSection = `
+        <div class="bg-obsidian-950 border border-brass-500/40 rounded p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-display font-bold text-brass-300 uppercase">Mobile App (PWA)</div>
+            <p class="text-[11px] text-slate-400">${deferredInstallPrompt ? 'Ready to install directly to your home screen.' : 'Use browser "Add to Home Screen" or Install App.'}</p>
+          </div>
+          <button onclick="triggerPwaInstall()" class="btn-brass px-3 py-1.5 rounded text-[11px] font-mono shrink-0">
+            <i class="fa-solid fa-mobile-screen-button mr-1"></i>Install
+          </button>
+        </div>
+      `;
+
+      showModal(
+        'Chronicle Archives & App',
+        `
+          ${installSection}
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-mono text-slate-400 uppercase">Manual Archive Slots</div>
+            ${slotsHtml}
+          </div>
+          <div class="space-y-1.5 pt-1 border-t border-obsidian-700">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono text-slate-400 uppercase">Export / File Backup</span>
+              <div class="flex gap-1.5">
+                <button onclick="copySaveString()" class="btn-tactile px-2 py-1 rounded text-[10px] font-mono text-brass-300">Copy Code</button>
+                <button onclick="downloadSaveFile()" class="btn-tactile px-2 py-1 rounded text-[10px] font-mono text-cyan-300">.JSON</button>
+              </div>
+            </div>
+            <input id="save-export-box" readonly value="${cipher}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded px-2 py-1.5 font-mono text-[10px] text-slate-300 focus:outline-none" />
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono text-slate-400 uppercase">Import Code or File</span>
+              <label class="btn-tactile px-2 py-1 rounded text-[10px] font-mono text-slate-200 cursor-pointer">
+                Upload .JSON
+                <input type="file" accept=".json,application/json" onchange="handleSaveFileUpload(event)" class="hidden" />
+              </label>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="save-import-box" placeholder="Paste Chronicle code here..." class="flex-1 bg-obsidian-950 border border-obsidian-700 rounded px-2 py-1.5 font-mono text-[10px] text-slate-200 focus:border-brass-500 focus:outline-none" />
+              <button onclick="importSaveString()" class="btn-brass px-3 py-1.5 rounded text-[11px] font-mono shrink-0">Load</button>
+            </div>
+          </div>
+        `,
+        [{ text: 'Close', class: 'btn-tactile px-3 py-1.5 rounded text-xs font-mono', onClick: closeModal }]
+      );
+    }
+
+    /* PWA Manifest, App Icon & Offline Service Worker Bootstrap */
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      // 1. Generate SVG App Icon Data URI
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="96" fill="#090a0c"/>
+        <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#b58d3d" stroke-width="14"/>
+        <path d="M256 88 L286 310 L256 344 L226 310 Z" fill="#e2e8f0"/>
+        <rect x="176" y="306" width="160" height="22" rx="6" fill="#d4af63"/>
+        <rect x="244" y="328" width="24" height="76" rx="4" fill="#8a6824"/>
+        <circle cx="256" cy="414" r="18" fill="#d4af63"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      const appleIcon = document.getElementById('pwa-apple-icon');
+      if (appleIcon) appleIcon.href = iconUrl;
+
+      // 2. Inject Dynamic Web App Manifest
+      const manifestObj = {
+        name: 'Aethelgard: Iron & Ember',
+        short_name: 'Aethelgard',
+        description: 'Tactile dark-fantasy idle RPG with real-time dungeon progression and forging.',
+        start_url: location.href,
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#090a0c',
+        theme_color: '#090a0c',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.getElementById('pwa-manifest');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+      // 3. Register Offline Service Worker (when served over HTTP/HTTPS)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        const swCode = `
+          const CACHE_NAME = 'aethelgard-pwa-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+            );
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).then((res) => {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {}
+      }
+
+      // 4. Listen for Mobile/Desktop Install Prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const installBtn = document.getElementById('btn-install-pwa');
+        if (installBtn) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('flex');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const installBtn = document.getElementById('btn-install-pwa');
+        if (installBtn) installBtn.classList.add('hidden');
+        addLog('Aethelgard installed to your device!', 'text-emerald-400 font-bold');
+      });
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          document.getElementById('btn-install-pwa').classList.add('hidden');
+        }
+      } else {
+        showModal(
+          'Install Mobile App',
+          `<p>To install <strong class="text-brass-300">Aethelgard: Iron & Ember</strong> as a standalone mobile app:</p>
+           <ul class="list-disc pl-4 space-y-1 text-slate-300">
+             <li><strong>iOS (Safari):</strong> Tap the <strong>Share</strong> icon <i class="fa-solid fa-arrow-up-from-bracket text-brass-400"></i> at the bottom, then select <strong>Add to Home Screen</strong>.</li>
+             <li><strong>Android (Chrome):</strong> Tap the <strong>Menu</strong> (<i class="fa-solid fa-ellipsis-vertical text-brass-400"></i>) in the top right, then select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+           </ul>`,
+          [{ text: 'Understood', class: 'btn-brass px-4 py-2 rounded text-xs font-mono', onClick: closeModal }]
+        );
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = mergeWithDefaultState(parsed);
+
+          const now = Date.now();
+          const elapsedSec = Math.min(28800, Math.floor((now - state.lastSaveTime) / 1000));
+          if (elapsedSec > 30) {
+            const stats = getHeroStats();
+            const estDps = (stats.atk * stats.atkSpd) + stats.retinueDps;
+            const avgMonsterHp = 32 * Math.pow(1.36, state.stage - 1);
+            const kills = Math.floor((estDps * elapsedSec * 0.85) / avgMonsterHp);
+            if (kills > 0) {
+              const offlineGold = Math.floor(kills * (8 + state.stage * 5.5) * stats.goldMult);
+              const offlineXp = Math.floor(kills * (14 + state.stage * 6.5));
+              state.gold += offlineGold;
+              gainXp(offlineXp);
+
+              const mins = Math.floor(elapsedSec / 60);
+              showModal(
+                'While You Were Away',
+                `<p>Your Vanguard held the line for <strong class="text-white">${mins} minutes</strong>.</p>
+                 <div class="bg-obsidian-950 p-3 rounded border border-obsidian-700 font-mono text-xs space-y-1">
+                   <div class="flex justify-between"><span>Foes Vanquished:</span><span class="text-slate-200">${formatNum(kills)}</span></div>
+                   <div class="flex justify-between"><span>Gold Plundered:</span><span class="text-brass-300">+${formatNum(offlineGold)}</span></div>
+                   <div class="flex justify-between"><span>Experience Gained:</span><span class="text-emerald-400">+${formatNum(offlineXp)} XP</span></div>
+                 </div>`,
+                [{ text: 'Claim Spoils', class: 'btn-brass px-4 py-2 rounded text-xs font-mono', onClick: closeModal }]
+              );
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Load failed', e);
+      }
+    }
+
+    function showModal(title, bodyHtml, buttons) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = b.class;
+        btn.textContent = b.text;
+        btn.onclick = b.onClick;
+        actions.appendChild(btn);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function openResetModal() {
+      showModal(
+        'Abandon Chronicle?',
+        `<p>This will permanently erase all progress, Astral Essence, and forged relics. This action cannot be undone.</p>`,
+        [
+          { text: 'Cancel', class: 'btn-tactile px-3 py-2 rounded text-xs font-mono', onClick: closeModal },
+          {
+            text: 'Wipe Save',
+            class: 'btn-tactile px-3 py-2 rounded text-xs font-mono text-crimson-500 border-crimson-600',
+            onClick: () => {
+              localStorage.removeItem(SAVE_KEY);
+              location.reload();
+            }
+          }
+        ]
+      );
+    }
+
+    /* ==========================================================================
+       12. BOOTSTRAP ON WINDOW LOAD
+       ========================================================================== */
+    window.onload = function () {
+      setupPWA();
+      loadGame();
+      const stats = getHeroStats();
+      combat.heroHp = stats.maxHp;
+
+      BattleVisualizer.init();
+      renderAllLists();
+      updateGearUI();
+      spawnEnemy();
+
+      setInterval(saveGame, 20000);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
